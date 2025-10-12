@@ -1,0 +1,377 @@
+{% extends 'messaging/layout.html' %}
+
+{% block title %}Написать сообщение{% endblock %}
+
+{% block main_content %}
+<div class="message-compose {{ profile_type }}">
+    <div class="compose-header">
+        <h1><i class="fas fa-pen-alt"></i> Новое сообщение</h1>
+    </div>
+
+    <form method="post" class="compose-form">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+        <div class="form-errors">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <!-- Получатели -->
+        <div class="form-section recipients-section">
+            <h2><i class="fas fa-users"></i> Кому</h2>
+            
+            <div class="recipient-options">
+                <div class="option-row">
+                    <div class="form-field">
+                        {{ form.recipient_id.label_tag }}
+                        {{ form.recipient_id }}
+                    </div>
+                    
+                    <div class="form-field">
+                        {{ form.send_to_group_id.label_tag }}
+                        {{ form.send_to_group_id }}
+                    </div>
+                </div>
+                
+                <div class="mass-recipients">
+                    <div class="mass-option">
+                        {{ form.send_to_teacher }}
+                        <label for="{{ form.send_to_teacher.id_for_label }}">
+                            <span class="icon"><i class="fas fa-chalkboard-teacher"></i></span>
+                            <span class="text">Все преподаватели</span>
+                        </label>
+                    </div>
+                    
+                    <div class="mass-option">
+                        {{ form.send_to_student }}
+                        <label for="{{ form.send_to_student.id_for_label }}">
+                            <span class="icon"><i class="fas fa-user-graduate"></i></span>
+                            <span class="text">Все студенты</span>
+                        </label>
+                    </div>
+                    
+                    <div class="mass-option">
+                        {{ form.send_to_admin }}
+                        <label for="{{ form.send_to_admin.id_for_label }}">
+                            <span class="icon"><i class="fas fa-user-shield"></i></span>
+                            <span class="text">Все администраторы</span>
+                        </label>
+                    </div>
+                    
+                    <div class="mass-option">
+                        {{ form.send_to_all }}
+                        <label for="{{ form.send_to_all.id_for_label }}">
+                            <span class="icon"><i class="fas fa-bullhorn"></i></span>
+                            <span class="text">Всем пользователям</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Содержание -->
+        <div class="form-section content-section">
+            <h2><i class="fas fa-align-left"></i> Содержание</h2>
+            
+            <div class="form-field">
+                {{ form.message_type.label_tag }}
+                {{ form.message_type }}
+            </div>
+            
+            <div class="form-field message-content">
+                {{ form.content.label_tag }}
+                {{ form.content }}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="send-button">
+                <i class="fas fa-paper-plane"></i> Отправить
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* Базовые стили */
+    .message-compose {
+        max-width: 800px;
+        margin: 30px auto;
+        padding: 0 20px;
+        font-family: 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .compose-header {
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .compose-header h1 {
+        font-size: 28px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+    
+    /* Секции формы */
+    .form-section {
+        margin-bottom: 30px;
+    }
+    
+    .form-section h2 {
+        font-size: 18px;
+        font-weight: 500;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    /* Поля формы */
+    .form-field {
+        margin-bottom: 20px;
+    }
+    
+    .form-field label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+    
+    select, textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.2s;
+    }
+    
+    select:focus, textarea:focus {
+        outline: none;
+    }
+    
+    textarea {
+        min-height: 200px;
+        resize: vertical;
+        line-height: 1.5;
+    }
+    
+    /* Группы получателей */
+    .option-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .option-row .form-field {
+        flex: 1;
+    }
+    
+    .mass-recipients {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+    }
+    
+    .mass-option {
+        display: flex;
+        align-items: center;
+    }
+    
+    .mass-option input {
+        margin-right: 10px;
+        width: 18px;
+        height: 18px;
+    }
+    
+    .mass-option label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        margin: 0;
+    }
+    
+    /* Кнопка отправки */
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 30px;
+    }
+    
+    .send-button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .send-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    /* Ошибки */
+    .form-errors {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        font-size: 14px;
+        color: #E74C3C;
+        background: rgba(231, 76, 60, 0.1);
+    }
+    
+    /* Стили для студента */
+    .student .compose-header h1 {
+        color: #3498DB;
+    }
+    
+    .student .compose-form {
+        background: #212830;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .student .form-section h2 {
+        color: #3498DB;
+        border-bottom: 1px solid rgba(52, 152, 219, 0.2);
+    }
+    
+    .student .form-field label {
+        color: #95A5A6;
+    }
+    
+    .student select, 
+    .student textarea {
+        background: #1E2429;
+        color: #fff;
+        border: 1px solid rgba(52, 152, 219, 0.2);
+    }
+    
+    .student select:focus, 
+    .student textarea:focus {
+        border-color: #3498DB;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    
+    .student .send-button {
+        background: #3498DB;
+        color: #fff;
+    }
+    
+    .student .send-button:hover {
+        background: #2980B9;
+    }
+    
+    .student .mass-option .icon {
+        color: #3498DB;
+    }
+    
+    /* Стили для преподавателя */
+    .teacher .compose-header h1 {
+        color: #2ECC71;
+    }
+    
+    .teacher .compose-form {
+        background: #212830;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .teacher .form-section h2 {
+        color: #2ECC71;
+        border-bottom: 1px solid rgba(46, 204, 113, 0.2);
+    }
+    
+    .teacher .form-field label {
+        color: #95A5A6;
+    }
+    
+    .teacher select, 
+    .teacher textarea {
+        background: #1E2429;
+        color: #fff;
+        border: 1px solid rgba(46, 204, 113, 0.2);
+    }
+    
+    .teacher select:focus, 
+    .teacher textarea:focus {
+        border-color: #2ECC71;
+        box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
+    }
+    
+    .teacher .send-button {
+        background: #2ECC71;
+        color: #fff;
+    }
+    
+    .teacher .send-button:hover {
+        background: #27AE60;
+    }
+    
+    .teacher .mass-option .icon {
+        color: #2ECC71;
+    }
+    
+    /* Стили для администратора */
+    .admin .compose-header h1 {
+        color: #F39C12;
+    }
+    
+    .admin .compose-form {
+        background: #212830;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .admin .form-section h2 {
+        color: #F39C12;
+        border-bottom: 1px solid rgba(243, 156, 18, 0.2);
+    }
+    
+    .admin .form-field label {
+        color: #95A5A6;
+    }
+    
+    .admin select, 
+    .admin textarea {
+        background: #1E2429;
+        color: #fff;
+        border: 1px solid rgba(243, 156, 18, 0.2);
+    }
+    
+    .admin select:focus, 
+    .admin textarea:focus {
+        border-color: #F39C12;
+        box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.2);
+    }
+    
+    .admin .send-button {
+        background: #F39C12;
+        color: #fff;
+    }
+    
+    .admin .send-button:hover {
+        background: #E67E22;
+    }
+    
+    .admin .mass-option .icon {
+        color: #F39C12;
+    }
+</style>
+{% endblock %}

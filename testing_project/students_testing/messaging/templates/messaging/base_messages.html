@@ -1,0 +1,28 @@
+{% extends base_template %}
+
+{% block title %}Входящие сообщения{% endblock %}
+
+{% block content %}
+<div class="message-container">
+    <div class="button-panel">
+        <a href="{% url 'all_incoming_messages' %}" class="btn">Входящие ({{ unread_count }})</a>
+        <a href="#" class="btn">Отправленные</a>
+        <a href="#" class="btn">Архив</a>
+        <a href="#" class="btn">Написать сообщение</a>
+    </div>
+
+    <div class="main-content">
+        <h3>Входящие сообщения</h3>
+        {% for message in messages %}
+            <div class="message {% if not message.is_read %}unread{% endif %}">
+                <p><strong>От: {{ message.sender.username }}</strong> ({{ message.time_mess }})</p>
+                <p>{{ message.content }}</p>
+                <p>Тип: {{ message.get_message_type_display }}</p>
+            </div>
+        {% empty %}
+            <p>Входящих сообщений нет.</p>
+        {% endfor %}
+        <a href="{% url 'send_message' %}" class="btn">Написать сообщение</a>
+    </div>
+</div>
+{% endblock %}

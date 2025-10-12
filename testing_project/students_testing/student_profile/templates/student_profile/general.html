@@ -1,0 +1,32 @@
+{% extends "main_app/test.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h1 class="dashboard-title">Student Dashboard</h1>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Exam name</th>
+                <th>Total questions</th>
+                <th>Correct answers</th>
+                <th>Percentage</th>
+                <th>Completed on</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for exam in exams %}
+            <tr>
+                <td>{{ exam.name }}</td>
+                <td>{{ exam.total_questions }}</td>
+                <td>{{ exam.correct_answers }}</td>
+                <td class="percentage">{{ exam.percentage }}%</td>
+                <td>{{ exam.completed_on }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'main_app/base_admin_profile.html' %}
+
+{% block title %}Управление пользователями{% endblock %}
+
+{% block content %}
+    <style>
+        .user-management {
+            padding: 30px;
+        }
+        
+        .user-management h1 {
+            color: #F39C12;
+            margin-bottom: 30px;
+            font-size: 28px;
+            border-bottom: 1px solid #34495E;
+            padding-bottom: 15px;
+        }
+        
+        .user-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .user-actions .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 15px;
+            background-color: #212121;
+            color: #95A5A6;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border: 1px solid #34495E;
+            text-align: center;
+            min-height: 80px;
+        }
+        
+        .user-actions .btn:hover {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: #F39C12;
+            border-color: #F39C12;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .user-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <div class="user-management">
+        <h1>Управление пользователями</h1>
+        <div class="user-actions">
+            <a href="{% url 'user_create' %}" class="btn">Добавить пользователя</a>
+            <a href="{% url 'user_list' %}" class="btn">Просмотреть пользователей</a>
+            <a href="" class="btn">Назначить роль</a>
+            <a href="" class="btn">Блокировка</a>
+        </div>
+    </div>
+{% endblock %}

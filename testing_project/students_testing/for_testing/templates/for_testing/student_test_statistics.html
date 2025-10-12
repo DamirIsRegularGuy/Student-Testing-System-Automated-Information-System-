@@ -1,0 +1,543 @@
+{% extends base_template %}
+
+{% block title %}Статистика прохождения теста{% endblock %}
+
+{% block content %}
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --orange: #F39C12;
+    --orange-hover: #e08b11;
+    --dark-gray: #34495E;
+    --dark-bg: #212121;
+    --almost-black: #141414;
+  }
+  
+  .neo-card {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  
+  .dark .neo-card {
+    background: var(--dark-bg);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  }
+  
+  .tab-btn {
+    position: relative;
+    padding: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .tab-btn.active {
+    color: var(--orange);
+    font-weight: 600;
+  }
+  
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 3px;
+    width: 40%;
+    background-color: var(--orange);
+    border-radius: 3px;
+  }
+  
+  .tab-content {
+    display: none;
+  }
+  
+  .tab-content.active {
+    display: block;
+  }
+  
+  .progress-bar {
+    height: 8px;
+    background-color: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  
+  .dark .progress-bar {
+    background-color: #2d3748;
+  }
+  
+  .progress-value {
+    height: 100%;
+    border-radius: 4px;
+  }
+  
+  .modern-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  
+  .modern-table th, .modern-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  
+  .dark .modern-table th, .dark .modern-table td {
+    border-bottom: 1px solid #2d3748;
+  }
+  
+  .modern-table tr:last-child td {
+    border-bottom: none;
+  }
+  
+  .modern-table th {
+    font-weight: 600;
+    background-color: #f8fafc;
+  }
+  
+  .dark .modern-table th {
+    background-color: #1a202c;
+  }
+  
+  .dashed-border {
+    border-style: dashed;
+    border-width: 1px;
+  }
+</style>
+
+<div class="p-4 sm:p-6 lg:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen">
+  <div class="max-w-6xl mx-auto">
+    
+    <!-- Заголовок -->
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ test.title }}</h1>
+        <p class="text-gray-600 dark:text-gray-400">{{ test.description|truncatechars:100 }}</p>
+      </div>
+      <a href="{% url 'for_testing:test_results' test.id %}" class="px-4 py-2 bg-[var(--orange)] hover:bg-[var(--orange-hover)] text-white rounded-lg transition">
+        Результаты последней попытки
+      </a>
+    </div>
+    
+    <!-- Панель с вкладками -->
+    <div class="neo-card mb-8">
+      <div class="flex border-b border-gray-200 dark:border-gray-700">
+        <div class="tab-btn active" data-tab="summary">Общая статистика</div>
+        <div class="tab-btn" data-tab="attempts">По попыткам</div>
+        <div class="tab-btn" data-tab="questions">Анализ вопросов</div>
+      </div>
+      
+      <!-- Содержимое вкладок -->
+      <!-- Общая статистика -->
+      <div id="summaryContent" class="tab-content active p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="neo-card p-6">
+            <h3 class="text-xl font-semibold text-neutral-800 dark:text-neutral-200 mb-4">Ваши достижения</h3>
+            {% if total_attempts == 0 %}
+              <div class="text-neutral-500 dark:text-neutral-400 mb-2">Вы ещё не проходили этот тест.</div>
+            {% endif %}
+            <div class="space-y-4">
+              <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+                <span class="text-neutral-600 dark:text-neutral-400">Всего попыток</span>
+                <span class="font-semibold text-neutral-800 dark:text-neutral-200">{{ total_attempts }}</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+                <span class="text-neutral-600 dark:text-neutral-400">Лучший результат</span>
+                <span class="font-semibold text-neutral-800 dark:text-neutral-200">{% if best_result %}{{ best_result.percentage|floatformat:1 }}%{% else %}—{% endif %}</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+                <span class="text-neutral-600 dark:text-neutral-400">Последний результат</span>
+                <span class="font-semibold text-neutral-800 dark:text-neutral-200">{% if latest_result %}{{ latest_result.percentage|floatformat:1 }}%{% else %}—{% endif %}</span>
+              </div>
+              <div class="flex justify-between items-center pb-2">
+                <span class="text-neutral-600 dark:text-neutral-400">Прогресс</span>
+                <span class="font-semibold 
+                  {% if improvement > 0 %}text-green-600 dark:text-green-400{% elif improvement < 0 %}text-red-600 dark:text-red-400{% else %}text-neutral-800 dark:text-neutral-200{% endif %}">
+                  {% if total_attempts == 0 %}—{% else %}{% if improvement > 0 %}+{% endif %}{{ improvement|floatformat:1 }}%{% endif %}
+                </span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="neo-card p-6">
+            <h3 class="text-xl font-semibold text-neutral-800 dark:text-neutral-200 mb-4">Динамика прохождения</h3>
+            <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-3">График показывает изменение показателей в зависимости от попытки</p>
+            <canvas id="progressChart" style="min-height: 400px; max-height: 600px;"></canvas>
+          </div>
+        </div>
+      </div>
+      
+      <!-- По попыткам -->
+      <div id="attemptsContent" class="tab-content p-6">
+        {% if total_attempts == 0 %}
+          <div class="text-neutral-500 dark:text-neutral-400">Нет данных о попытках.</div>
+        {% else %}
+        <div class="overflow-x-auto">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th class="whitespace-nowrap">Попытка</th>
+                <th class="whitespace-nowrap">Дата</th>
+                <th class="whitespace-nowrap">Результат</th>
+                <th class="whitespace-nowrap">Статус</th>
+                <th class="whitespace-nowrap">Правильно</th>
+                <th class="whitespace-nowrap">Частично</th>
+                <th class="whitespace-nowrap">Неверно</th>
+                <th class="whitespace-nowrap">Время</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for attempt in attempts_data %}
+              <tr>
+                <td>{{ attempt.attempt_number }}</td>
+                <td>{{ attempt.completed_at|date:"d.m.Y H:i" }}</td>
+                <td class="font-semibold 
+                  {% if attempt.percentage >= 70 %}text-green-600 dark:text-green-400
+                  {% elif attempt.percentage >= 40 %}text-yellow-600 dark:text-yellow-400
+                  {% else %}text-red-600 dark:text-red-400{% endif %}">
+                  {{ attempt.percentage|floatformat:1 }}%
+                </td>
+                <td>
+                  <span class="px-2 py-1 rounded-full text-xs font-semibold
+                    {% if attempt.status == 'passed' %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                    {% elif attempt.status == 'failed' %}bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200
+                    {% else %}bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200{% endif %}">
+                    {% if attempt.status == 'passed' %}Сдано
+                    {% elif attempt.status == 'failed' %}Не сдано
+                    {% else %}Выполнено{% endif %}
+                  </span>
+                </td>
+                <td>{{ attempt.correct_count }} / {{ attempt.total_questions }}</td>
+                <td>{{ attempt.partial_count }} / {{ attempt.total_questions }}</td>
+                <td>{{ attempt.incorrect_count }} / {{ attempt.total_questions }}</td>
+                <td>
+                  {% for time in time_data %}
+                    {% if time.attempt_number == attempt.attempt_number %}
+                      {{ time.duration_minutes|floatformat:1 }} мин
+                    {% endif %}
+                  {% endfor %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+      
+      <!-- Анализ вопросов -->
+      <div id="questionsContent" class="tab-content p-6">
+        {% if total_attempts == 0 %}
+          <div class="text-neutral-500 dark:text-neutral-400">Нет данных по вопросам.</div>
+        {% else %}
+        <h3 class="text-xl font-semibold text-neutral-800 dark:text-neutral-200 mb-4">Ваши сложные вопросы</h3>
+        <p class="text-neutral-600 dark:text-neutral-400 mb-4">Ниже представлены вопросы, отсортированные по сложности. Обратите внимание на те, с которыми у вас возникли трудности.</p>
+        <div class="space-y-6">
+          {% for stat in question_stats %}
+          <div class="neo-card p-4">
+            <div class="flex justify-between items-start mb-2">
+              <div class="flex-1">
+                <h4 class="font-semibold text-neutral-800 dark:text-neutral-200">{{ stat.question.question_text }}</h4>
+                <p class="text-sm text-neutral-600 dark:text-neutral-400">{{ stat.question.get_type_display }}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="progress-bar w-full">
+                  <div class="progress-value {% if stat.correctness_rate >= 75 %}bg-green-500{% elif stat.correctness_rate >= 40 %}bg-yellow-500{% else %}bg-red-500{% endif %}" style="width:{{ stat.correctness_rate }}%"></div>
+                </div>
+                <span class="text-xs font-semibold whitespace-nowrap {% if stat.correctness_rate >= 75 %}text-green-600 dark:text-green-400{% elif stat.correctness_rate >= 40 %}text-yellow-600 dark:text-yellow-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                  {{ stat.correctness_rate|floatformat:1 }}%
+                </span>
+              </div>
+            </div>
+            <div class="text-sm text-neutral-600 dark:text-neutral-400">
+              Правильных ответов: {{ stat.correct_answers }} из {{ stat.total_attempts }} попыток
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    
+    <!-- Кнопки внизу -->
+    <div class="flex justify-center space-x-4">
+      <a href="{% url 'for_testing:select_test' %}" class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition">
+        К списку тестов
+      </a>
+      {% if total_attempts < test.attempts %}
+      <a href="{% url 'for_testing:answer_test' test.id %}" class="px-4 py-2 bg-[var(--orange)] hover:bg-[var(--orange-hover)] text-white rounded-lg transition">
+        Пройти тест снова
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Переключение вкладок
+  document.querySelectorAll('.tab-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      button.classList.add('active');
+      document.getElementById(button.dataset.tab + 'Content').classList.add('active');
+    });
+  });
+
+  // Проверка версии Chart.js
+  console.log('Версия Chart.js:', Chart.version);
+
+  // Получение данных
+  let attemptsData = [];
+  try {
+    attemptsData = JSON.parse('{{ attempts_json|safe }}');
+    console.log('Данные успешно получены', attemptsData);
+  } catch (error) {
+    console.error('Ошибка при разборе JSON:', error);
+    attemptsData = [];
+  }
+
+  // Получаем общее количество вопросов в тесте
+  const totalQuestionsInTest = {{ test.total_questions }};
+  console.log('Общее количество вопросов в тесте:', totalQuestionsInTest);
+
+  // Функция для построения графика
+  function renderProgressChart() {
+    try {
+      const ctx = document.getElementById('progressChart');
+      if (!ctx) {
+        console.error('Элемент canvas не найден!');
+        return;
+      }
+
+      // Уничтожение предыдущего графика, если он существует
+      try {
+        const existingChart = Chart.getChart(ctx);
+        if (existingChart) {
+          console.log('Уничтожение существующего графика...');
+          existingChart.destroy();
+        }
+      } catch (e) {
+        console.error('Ошибка при уничтожении графика:', e);
+      }
+
+      // Если нет данных, выходим
+      if (!attemptsData || attemptsData.length === 0) {
+        console.warn('Нет данных для отображения графика');
+        return;
+      }
+
+      // Сортировка по попыткам
+      attemptsData.sort((a, b) => a.attempt - b.attempt);
+
+      // Подготовка данных 
+      const labels = attemptsData.map(item => `Попытка ${item.attempt}`);
+      console.log('Метки после преобразования:', labels);
+
+      // Расчет процентов от общего числа вопросов в тесте
+      const percentageData = attemptsData.map(item => {
+        // Используем серверные данные percentage для общего результата
+        const value = item.percentage || 0;
+        console.log(`Общий результат для попытки ${item.attempt}: ${value}%`);
+        return Math.min(100, Math.max(0, value));
+      });
+
+      // Правильные ответы (процент от ОБЩЕГО числа вопросов в тесте)
+      const correctData = attemptsData.map(item => {
+        const correct = item.correct || 0;
+        // Расчет относительно ОБЩЕГО числа вопросов в тесте
+        const value = (correct / totalQuestionsInTest) * 100;
+        console.log(`Правильные ответы для попытки ${item.attempt}: ${correct}/${totalQuestionsInTest} = ${value.toFixed(1)}%`);
+        return Math.min(100, Math.max(0, value));
+      });
+
+      // Неправильные ответы (процент от ОБЩЕГО числа вопросов в тесте)
+      const incorrectData = attemptsData.map(item => {
+        const incorrect = item.incorrect || 0;
+        // Расчет относительно ОБЩЕГО числа вопросов в тесте
+        const value = (incorrect / totalQuestionsInTest) * 100;
+        console.log(`Неправильные ответы для попытки ${item.attempt}: ${incorrect}/${totalQuestionsInTest} = ${value.toFixed(1)}%`);
+        return Math.min(100, Math.max(0, value));
+      });
+
+      // Неотвеченные вопросы (процент от ОБЩЕГО числа вопросов в тесте)
+      const unansweredData = attemptsData.map(item => {
+        const correct = item.correct || 0;
+        const partial = item.partial || 0;
+        const incorrect = item.incorrect || 0;
+        const answered = correct + partial + incorrect;
+        const unanswered = totalQuestionsInTest - answered;
+        // Расчет относительно ОБЩЕГО числа вопросов в тесте
+        const value = (unanswered / totalQuestionsInTest) * 100;
+        console.log(`Неотвеченные вопросы для попытки ${item.attempt}: ${unanswered}/${totalQuestionsInTest} = ${value.toFixed(1)}%`);
+        return Math.min(100, Math.max(0, value));
+      });
+
+      // Расчёт тренда для общего результата
+      let trendData = [];
+      if (percentageData.length > 1) {
+        const n = percentageData.length;
+        const x = Array.from({ length: n }, (_, i) => i + 1);
+        const sumX = x.reduce((a, b) => a + b, 0);
+        const sumY = percentageData.reduce((a, b) => a + b, 0);
+        const sumXY = x.reduce((sum, xi, i) => sum + xi * percentageData[i], 0);
+        const sumXX = x.reduce((sum, xi) => sum + xi * xi, 0);
+
+        const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+        const intercept = (sumY - slope * sumX) / n;
+        trendData = x.map(xi => {
+          const value = slope * xi + intercept;
+          return Math.min(100, Math.max(0, value));
+        });
+      }
+
+      // Отладка
+      console.log('Метки:', labels);
+      console.log('Общий результат (%):', percentageData);
+      console.log('Правильные ответы (%):', correctData);
+      console.log('Неправильные ответы (%):', incorrectData);
+      console.log('Неотвеченные вопросы (%):', unansweredData);
+      console.log('Тренд:', trendData);
+
+      // Конфигурация графика
+      const chartConfig = {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Общий результат (%)',
+              data: percentageData,
+              borderColor: '#F39C12',
+              backgroundColor: 'rgba(243, 156, 18, 0.2)',
+              borderWidth: 2,
+              tension: 0.1,
+              pointRadius: 5,
+              pointBackgroundColor: '#F39C12',
+              fill: false
+            },
+            {
+              label: 'Правильные ответы (%)',
+              data: correctData,
+              borderColor: '#27ae60',
+              backgroundColor: 'rgba(39, 174, 96, 0.2)',
+              borderWidth: 2,
+              tension: 0.1,
+              pointRadius: 5,
+              pointBackgroundColor: '#27ae60',
+              fill: false
+            },
+            {
+              label: 'Неправильные ответы (%)',
+              data: incorrectData,
+              borderColor: '#e74c3c',
+              backgroundColor: 'rgba(231, 76, 60, 0.2)',
+              borderWidth: 2,
+              tension: 0.1,
+              pointRadius: 5,
+              pointBackgroundColor: '#e74c3c',
+              fill: false
+            },
+            {
+              label: 'Неотвеченные вопросы (%)',
+              data: unansweredData,
+              borderColor: '#7f8c8d',
+              backgroundColor: 'rgba(127, 140, 141, 0.2)',
+              borderWidth: 2,
+              tension: 0.1,
+              pointRadius: 5,
+              pointBackgroundColor: '#7f8c8d',
+              fill: false
+            },
+            ...(trendData.length > 0 ? [{
+              label: 'Тренд успеваемости',
+              data: trendData,
+              borderColor: '#8e44ad',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0.1,
+              pointRadius: 0,
+              fill: false
+            }] : [])
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: {
+              bottom: 20 // Добавляем отступ снизу для лучшей видимости
+            }
+          },
+          scales: {
+            x: {
+              type: 'category',
+              title: {
+                display: true,
+                text: 'Попытки'
+              },
+              grid: {
+                color: 'rgba(200, 200, 200, 0.1)'
+              }
+            },
+            y: {
+              min: 0,
+              max: 100,
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Процент (%)'
+              },
+              ticks: {
+                stepSize: 10,
+                callback: function(value) {
+                  return value + '%';
+                }
+              },
+              grid: {
+                color: 'rgba(200, 200, 200, 0.1)'
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                pointStyle: 'circle'
+              }
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              callbacks: {
+                label: function(context) {
+                  let label = context.dataset.label || '';
+                  if (label) label += ': ';
+                  label += context.parsed.y.toFixed(1) + '%';
+                  return label;
+                }
+              }
+            }
+          }
+        }
+      };
+
+      // Инициализация графика
+      new Chart(ctx, chartConfig);
+    } catch (error) {
+      console.error('Ошибка при построении графика:', error);
+    }
+  }
+
+  // Вызов функции при загрузке страницы
+  window.addEventListener('load', renderProgressChart);
+</script>
+{% endblock %}

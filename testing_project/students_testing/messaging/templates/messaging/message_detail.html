@@ -1,0 +1,260 @@
+{% extends 'messaging/layout.html' %}
+
+{% block title %}Просмотр сообщения{% endblock %}
+
+{% block main_content %}
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css">
+<div class="message-detail-wrapper {{ profile_type }}">
+    <div class="message-card {{ profile_type }}">
+        <div class="message-header">
+            <h1><i class="fas fa-envelope-open-text"></i> {{ message.message_type|title }}</h1>
+            <div class="message-date">
+                <i class="far fa-clock"></i> {{ message.time_mess|date:"d.m.Y H:i" }}
+            </div>
+        </div>
+        
+        <div class="message-body">
+            <div class="message-subject">
+                <strong>От:</strong> {{ message.sender_id.username }}
+                {% if message.recipient_id %}
+                <strong>Для:</strong> {{ message.recipient_id.username }}
+                {% else %}
+                <strong>Категория:</strong> 
+                {% if message.send_to_all %}Всем пользователям
+                {% elif message.send_to_teacher %}Всем преподавателям
+                {% elif message.send_to_student %}Всем студентам
+                {% elif message.send_to_admin %}Всем администраторам
+                {% elif message.send_to_group_id %}Группе {{ message.send_to_group_id.name }}
+                {% endif %}
+                {% endif %}
+            </div>
+            <div class="message-content">
+                <div class="message-text">
+                    {{ message.content|linebreaksbr }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Базовые стили */
+    .message-detail-wrapper {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    
+    .message-card {
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+        width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+    
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+    }
+    
+    .message-header h1 {
+        font-size: 24px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+    
+    .message-header h1 i {
+        margin-right: 12px;
+    }
+    
+    .message-date {
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .message-date i {
+        margin-right: 8px;
+    }
+    
+    .message-body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .message-subject {
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+    }
+    
+    .message-subject strong {
+        margin-right: 5px;
+        margin-left: 10px;
+    }
+    
+    .message-subject strong:first-child {
+        margin-left: 0;
+    }
+    
+    .message-content {
+        padding: 20px;
+        border-radius: 8px;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+        word-break: break-word;
+        hyphens: auto;
+    }
+    
+    .message-text {
+        line-height: 1.6;
+        white-space: pre-line;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    
+    .message-content p {
+        line-height: 1.6;
+        margin-bottom: 15px;
+        max-width: 100%;
+    }
+    
+    /* Стили для студента */
+    .student .message-card {
+        background: #212830;
+    }
+    
+    .student .message-header {
+        border-bottom: 1px solid rgba(52, 152, 219, 0.2);
+    }
+    
+    .student .message-header h1 {
+        color: #3498DB;
+    }
+    
+    .student .message-header h1 i {
+        color: #3498DB;
+    }
+    
+    .student .message-date {
+        color: #95A5A6;
+    }
+    
+    .student .message-date i {
+        color: #3498DB;
+    }
+    
+    .student .message-body {
+        color: #fff;
+    }
+    
+    .student .message-subject {
+        color: #fff;
+        border-bottom: 1px solid rgba(52, 152, 219, 0.2);
+    }
+    
+    .student .message-subject strong {
+        color: #3498DB;
+    }
+    
+    .student .message-content {
+        background: #1E2429;
+        color: #fff;
+    }
+    
+    /* Стили для преподавателя */
+    .teacher .message-card {
+        background: #212830;
+    }
+    
+    .teacher .message-header {
+        border-bottom: 1px solid rgba(46, 204, 113, 0.2);
+    }
+    
+    .teacher .message-header h1 {
+        color: #2ECC71;
+        font-weight: 600;
+    }
+    
+    .teacher .message-header h1 i {
+        color: #2ECC71;
+    }
+    
+    .teacher .message-date {
+        color: #95A5A6;
+    }
+    
+    .teacher .message-date i {
+        color: #2ECC71;
+    }
+    
+    .teacher .message-body {
+        color: #fff;
+    }
+    
+    .teacher .message-subject {
+        color: #fff;
+        border-bottom: 1px solid rgba(46, 204, 113, 0.2);
+        font-weight: 600;
+    }
+    
+    .teacher .message-subject strong {
+        color: #2ECC71;
+    }
+    
+    .teacher .message-content {
+        background: #1E2429;
+        color: #fff;
+    }
+    
+    /* Стили для администратора */
+    .admin .message-card {
+        background: #212830;
+    }
+    
+    .admin .message-header {
+        border-bottom: 1px solid rgba(243, 156, 18, 0.2);
+    }
+    
+    .admin .message-header h1 {
+        color: #F39C12;
+    }
+    
+    .admin .message-header h1 i {
+        color: #F39C12;
+    }
+    
+    .admin .message-date {
+        color: #95A5A6;
+    }
+    
+    .admin .message-date i {
+        color: #F39C12;
+    }
+    
+    .admin .message-body {
+        color: #fff;
+    }
+    
+    .admin .message-subject {
+        color: #fff;
+        border-bottom: 1px solid rgba(243, 156, 18, 0.2);
+    }
+    
+    .admin .message-subject strong {
+        color: #F39C12;
+    }
+    
+    .admin .message-content {
+        background: #1E2429;
+        color: #fff;
+    }
+</style>
+{% endblock %}

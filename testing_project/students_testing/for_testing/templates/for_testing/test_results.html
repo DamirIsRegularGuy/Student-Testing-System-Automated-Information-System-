@@ -1,0 +1,298 @@
+{% extends 'for_testing/layout.html' %}
+
+{% block page_content %}
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* Переменные для разных тем */
+    --student-primary: #3498DB;
+    --student-primary-hover: #2980B9;
+    --student-primary-light: rgba(52, 152, 219, 0.1);
+    --student-primary-rgb: 52, 152, 219;
+    
+    --teacher-primary: #2ECC71;
+    --teacher-primary-hover: #27ae60;
+    --teacher-primary-light: rgba(46, 204, 113, 0.1);
+    --teacher-primary-rgb: 46, 204, 113;
+    
+    --admin-primary: #F39C12;
+    --admin-primary-hover: #E67E22;
+    --admin-primary-light: rgba(243, 156, 18, 0.1);
+    --admin-primary-rgb: 243, 156, 18;
+    
+    --dark-gray: #34495E;
+    --dark-bg: #1E2429;
+    --almost-black: #141414;
+  }
+
+  /* Тема студента (по умолчанию) */
+  .student-theme {
+    --primary: var(--student-primary);
+    --primary-hover: var(--student-primary-hover);
+    --primary-light: var(--student-primary-light);
+    --primary-rgb: var(--student-primary-rgb);
+  }
+  
+  /* Тема преподавателя */
+  .teacher-theme {
+    --primary: var(--teacher-primary);
+    --primary-hover: var(--teacher-primary-hover);
+    --primary-light: var(--teacher-primary-light);
+    --primary-rgb: var(--teacher-primary-rgb);
+  }
+  
+  /* Тема администратора */
+  .admin-theme {
+    --primary: var(--admin-primary);
+    --primary-hover: var(--admin-primary-hover);
+    --primary-light: var(--admin-primary-light);
+    --primary-rgb: var(--admin-primary-rgb);
+  }
+
+  .glassmorphism {
+    background: rgba(33, 33, 33, 0.35);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(var(--primary-rgb), 0.15);
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  }
+
+  .card {
+    background: var(--dark-bg);
+    border: 1px solid rgba(var(--primary-rgb), 0.15);
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+  }
+
+  .result-correct {
+    color: #27ae60;
+  }
+  .result-incorrect {
+    color: #e74c3c;
+  }
+  .result-partial {
+    color: var(--primary);
+  }
+  .result-review {
+    color: #3498db;
+  }
+  
+  .custom-btn {
+    background: linear-gradient(to right, var(--primary), var(--primary-hover));
+    color: white;
+    font-weight: 600;
+    border-radius: 5px;
+    padding: 10px 20px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .custom-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
+  }
+  
+  .custom-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s ease, height 0.4s ease;
+    z-index: 0;
+  }
+  
+  .custom-btn:hover::after {
+    width: 200px;
+    height: 200px;
+  }
+  
+  .custom-btn > * {
+    position: relative;
+    z-index: 1;
+  }
+  
+  /* Стилизованный селект */
+  .custom-select {
+    background: var(--dark-bg);
+    color: white;
+    border: 1px solid rgba(var(--primary-rgb), 0.3);
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+  }
+  
+  .custom-select:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.4);
+    border-color: var(--primary);
+    transform: scale(1.02);
+  }
+  
+  .custom-select option {
+    background-color: var(--dark-bg);
+    color: white;
+    padding: 8px;
+  }
+  
+  .btn-secondary {
+    background: rgba(149, 165, 166, 0.2);
+    color: white;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-secondary:hover {
+    background: rgba(149, 165, 166, 0.3);
+    transform: translateY(-2px);
+  }
+</style>
+
+<div class="bg-gray-900 dark:bg-[var(--almost-black)] min-h-screen py-8 px-4 sm:px-6 {% if profile_type == 'teacher' %}teacher-theme{% elif profile_type == 'admin' %}admin-theme{% else %}student-theme{% endif %}">
+  <div class="max-w-6xl mx-auto space-y-6">
+    
+    <!-- Заголовок и основная информация о результате -->
+    <div class="glassmorphism p-6">
+      <h1 class="text-3xl font-bold text-[var(--primary)] mb-4">Результаты теста</h1>
+      
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-[var(--dark-gray)] dark:text-gray-300">{{ test.title }}</h2>
+          <p class="text-gray-600 dark:text-gray-400">{{ test.description }}</p>
+        </div>
+        
+        <div class="flex flex-col items-end">
+          {% if test_results.count > 1 %}
+          <form action="" method="get" class="mb-2">
+            <label for="attemptSelect" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Выберите попытку:</label>
+            <select id="attemptSelect" name="attempt" class="custom-select" onchange="this.form.submit()">
+              {% for tr in test_results %}
+              <option value="{{ tr.attempt_number }}" {% if tr.attempt_number == result.attempt_number %}selected{% endif %}>
+                Попытка {{ tr.attempt_number }} - {{ tr.completed_at|date:"d.m.Y H:i" }} ({{ tr.percentage|floatformat:1 }}%)
+              </option>
+              {% endfor %}
+            </select>
+          </form>
+          {% endif %}
+          <div class="text-xl font-bold 
+            {% if result.status == 'passed' %}text-green-600 dark:text-green-400
+            {% elif result.status == 'failed' %}text-red-600 dark:text-red-400
+            {% else %}text-gray-600 dark:text-gray-400{% endif %}">
+            Статус: {{ result.get_status_display }}
+          </div>
+          
+          <div class="flex flex-col items-end mt-2">
+            <div class="text-lg text-[var(--dark-gray)] dark:text-gray-300">
+              Баллы: {{ result.total_points|floatformat:1 }} из {{ result.max_points|floatformat:1 }}
+            </div>
+            <div class="text-lg text-[var(--dark-gray)] dark:text-gray-300">
+              Процент: {{ result.percentage|floatformat:1 }}%
+            </div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">
+              Попытка: {{ result.attempt_number }} из {{ test.attempts }}
+            </div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">
+              Дата: {{ result.completed_at|date:"d.m.Y H:i" }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Результаты по вопросам -->
+    <div class="card p-6">
+      <h2 class="text-2xl font-bold text-[var(--dark-gray)] dark:text-gray-300 mb-4">Детали ответов</h2>
+      
+      {% for qr in question_results %}
+        <div class="border-b border-gray-200 dark:border-gray-700 py-4 last:border-0">
+          <div class="flex justify-between items-start">
+            <div class="flex-1">
+              <h3 class="text-lg font-semibold text-[var(--dark-gray)] dark:text-gray-300">
+                Вопрос {{ forloop.counter }}: {{ qr.question.question_text }}
+              </h3>
+              
+              <div class="mt-2 text-gray-700 dark:text-gray-400">
+                <div><strong>Тип вопроса:</strong> {{ qr.question.get_type_display }}</div>
+                <div class="mt-1">
+                  <strong>Ваш ответ:</strong>
+                  <span class="ml-2">
+                    {% if qr.student_answer %}
+                      {% if qr.question.type == 'single' or qr.question.type == 'boolean' %}
+                        {{ qr.student_answer.answer }}
+                      {% elif qr.question.type == 'multiple' %}
+                        {{ qr.student_answer.answer|join:", " }}
+                      {% elif qr.question.type == 'short' or qr.question.type == 'long' or qr.question.type == 'numeric' %}
+                        {{ qr.student_answer.answer }}
+                      {% else %}
+                        <span class="text-gray-500 dark:text-gray-400">Сложный тип ответа</span>
+                      {% endif %}
+                    {% else %}
+                      <span class="text-gray-500 dark:text-gray-400">Нет ответа</span>
+                    {% endif %}
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex flex-col items-end ml-4">
+              <div class="font-bold 
+                {% if qr.is_correct == 'correct' %}result-correct
+                {% elif qr.is_correct == 'partial' %}result-partial
+                {% elif qr.is_correct == 'review' %}result-review
+                {% else %}result-incorrect{% endif %}">
+                {{ qr.get_is_correct_display }}
+              </div>
+              
+              <div class="text-[var(--dark-gray)] dark:text-gray-300 mt-1">
+                {{ qr.points_earned }} из {{ qr.question.point }} баллов
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="py-4 text-center text-gray-600 dark:text-gray-400">
+          Детальная информация по ответам недоступна.
+        </div>
+      {% endfor %}
+    </div>
+    
+    <!-- Кнопки управления -->
+    <div class="flex justify-center space-x-4 mt-6">
+      <a href="{% url 'for_testing:select_test' %}" class="btn-secondary py-2 px-6 rounded-lg transition">
+        Вернуться к списку тестов
+      </a>
+      
+      {% if profile_type == 'teacher' or profile_type == 'admin' %}
+      <a href="{% url 'for_testing:test_statistics' test.id %}" class="custom-btn py-2 px-6 rounded-lg transition">
+        Просмотреть статистику теста
+      </a>
+      <a href="{% url 'for_testing:student_test_statistics' test.id %}" class="custom-btn py-2 px-6 rounded-lg transition">
+        Моя статистика по тесту
+      </a>
+      {% else %}
+      <a href="{% url 'for_testing:student_test_statistics' test.id %}" class="custom-btn py-2 px-6 rounded-lg transition">
+        Моя статистика по тесту
+      </a>
+      {% endif %}
+      
+      {% if result.attempt_number < test.attempts %}
+        <a href="{% url 'for_testing:answer_test' test.id %}" class="custom-btn py-2 px-6 rounded-lg transition">
+          Пройти тест еще раз
+        </a>
+      {% endif %}
+    </div>
+    
+  </div>
+</div>
+{% endblock %} 

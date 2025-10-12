@@ -1,0 +1,20 @@
+{% extends 'teacher_profile/base_teacher_profile.html' %}
+{% block content %}
+<div class="card">
+  <h2><i class="fa-solid fa-users"></i> Студенты, сдавшие тест: {{ test.title }}</h2>
+  <ul class="recent-tests">
+    {% for student in students %}
+      <li class="recent-test-item">
+        <div class="test-icon"><i class="fa-solid fa-user"></i></div>
+        <div class="test-info">
+          <div class="test-title">{{ student.get_full_name|default:student.username }}</div>
+        </div>
+        <a href="{% url 'for_testing:open_questions_attempts' test.id student.id %}" class="btn btn-small">Попытки</a>
+      </li>
+    {% empty %}
+      <li>Нет студентов, сдавших этот тест.</li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'for_testing:open_questions_tests' %}" class="btn" style="margin-top:20px;">← Назад к тестам</a>
+</div>
+{% endblock %} 

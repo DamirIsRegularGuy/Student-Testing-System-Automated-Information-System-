@@ -1,0 +1,364 @@
+{% extends 'teacher_profile/base_teacher_profile.html' %}
+
+{% block title %}Руководство для преподавателей{% endblock %}
+
+{% block content %}
+<style>
+    .help-content {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .help-section {
+        margin-bottom: 40px;
+    }
+    
+    .help-title {
+        font-size: 28px;
+        color: #2ecc71;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .help-title i {
+        margin-right: 15px;
+        font-size: 24px;
+    }
+    
+    .help-subtitle {
+        font-size: 22px;
+        color: #fff;
+        margin: 25px 0 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .help-text {
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+    
+    .step-list {
+        margin-left: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .step-list li {
+        margin-bottom: 10px;
+        padding-left: 10px;
+    }
+    
+    .tip-box {
+        background: rgba(46, 204, 113, 0.1);
+        border-left: 4px solid #2ecc71;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 0 5px 5px 0;
+    }
+    
+    .tip-title {
+        font-size: 18px;
+        color: #2ecc71;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .tip-title i {
+        margin-right: 10px;
+    }
+    
+    .help-card {
+        background: #1E2429;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .help-card-title {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: #2ecc71;
+    }
+    
+    .nav-tabs {
+        display: flex;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 20px;
+    }
+    
+    .nav-tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+        margin-right: 10px;
+    }
+    
+    .nav-tab.active {
+        border-bottom: 3px solid #2ecc71;
+        color: #2ecc71;
+    }
+    
+    .tab-content {
+        display: none;
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+</style>
+
+<div class="card help-content">
+    <h2 class="help-title"><i class="fa-solid fa-circle-question"></i> Руководство для преподавателей</h2>
+    
+    <div class="nav-tabs">
+        <div class="nav-tab active" onclick="switchTab('overview')">Обзор</div>
+        <div class="nav-tab" onclick="switchTab('tests')">Управление тестами</div>
+        <div class="nav-tab" onclick="switchTab('stats')">Анализ результатов</div>
+        <div class="nav-tab" onclick="switchTab('groups')">Управление группами</div>
+    </div>
+    
+    <!-- Обзор -->
+    <div id="overview" class="tab-content active">
+        <div class="help-section">
+            <h3 class="help-subtitle">Добро пожаловать в систему тестирования!</h3>
+            <p class="help-text">
+                Система тестирования предназначена для создания, управления и анализа результатов тестов. 
+                Эта платформа предоставляет все необходимые инструменты для эффективной работы с учебными материалами.
+            </p>
+            
+            <div class="help-card">
+                <h4 class="help-card-title">Основные разделы системы:</h4>
+                <ul class="step-list">
+                    <li><strong>Панель управления</strong> — общий обзор по вашим тестам и группам</li>
+                    <li><strong>Управление тестами</strong> — создание, редактирование и публикация тестов</li>
+                    <li><strong>Прохождение теста</strong> — возможность самостоятельно пройти любой тест</li>
+                    <li><strong>Просмотр результатов</strong> — анализ результатов студентов</li>
+                    <li><strong>Проверка открытых вопросов</strong> — проверка и оценка ответов студентов</li>
+                    <li><strong>Архив тестов</strong> — хранилище всех ваших тестов</li>
+                    <li><strong>Группы</strong> — управление учебными группами</li>
+                    <li><strong>Уведомления</strong> — система сообщений</li>
+                </ul>
+            </div>
+            
+            <div class="tip-box">
+                <div class="tip-title"><i class="fa-solid fa-lightbulb"></i> Совет</div>
+                <p>Начните с создания нескольких простых тестов, чтобы освоиться с системой. После этого вы сможете создавать более сложные тесты с разными типами вопросов и настройками.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Управление тестами -->
+    <div id="tests" class="tab-content">
+        <div class="help-section">
+            <h3 class="help-subtitle">Управление тестами</h3>
+            <p class="help-text">
+                Этот раздел позволяет создавать и управлять тестами для проверки знаний студентов.
+            </p>
+            
+            <h4 class="help-subtitle">Создание теста</h4>
+            <ol class="step-list">
+                <li>Перейдите в раздел «Управление тестами»</li>
+                <li>Нажмите на кнопку «Создать тест»</li>
+                <li>Заполните основную информацию о тесте:
+                    <ul>
+                        <li>Название теста</li>
+                        <li>Описание</li>
+                        <li>Время на выполнение (в минутах)</li>
+                        <li>Количество попыток</li>
+                        <li>Выберите группу (если нужно)</li>
+                        <li>Установите срок сдачи (если нужно)</li>
+                        <li>Выберите уровень сложности</li>
+                    </ul>
+                </li>
+                <li>Нажмите «Продолжить»</li>
+                <li>Добавьте вопросы, используя форму создания вопросов:
+                    <ul>
+                        <li>Выберите тип вопроса (одиночный выбор, множественный выбор, открытый вопрос и т.д.)</li>
+                        <li>Введите текст вопроса</li>
+                        <li>Добавьте варианты ответов (для вопросов с выбором)</li>
+                        <li>Отметьте правильные ответы</li>
+                        <li>Установите баллы за вопрос</li>
+                        <li>Отметьте, является ли вопрос обязательным</li>
+                    </ul>
+                </li>
+                <li>Нажмите «Добавить вопрос»</li>
+                <li>Повторите шаги 5-6 для всех вопросов теста</li>
+                <li>После добавления всех вопросов нажмите «Сохранить тест»</li>
+            </ol>
+            
+            <h4 class="help-subtitle">Типы вопросов</h4>
+            <p class="help-text">В системе доступны следующие типы вопросов:</p>
+            <ul class="step-list">
+                <li><strong>Одиночный выбор</strong> — студент выбирает один правильный ответ из нескольких</li>
+                <li><strong>Множественный выбор</strong> — студент выбирает несколько правильных ответов</li>
+                <li><strong>Открытый вопрос</strong> — студент пишет развернутый ответ, который проверяется преподавателем</li>
+                <li><strong>Короткий ответ</strong> — студент вводит короткий текстовый ответ</li>
+                <li><strong>Сопоставление</strong> — студент сопоставляет элементы из двух списков</li>
+            </ul>
+            
+            <h4 class="help-subtitle">Управление опубликованными тестами</h4>
+            <p class="help-text">После создания теста вы можете:</p>
+            <ul class="step-list">
+                <li>Опубликовать тест (сделать его доступным для студентов)</li>
+                <li>Отправить тест в архив</li>
+                <li>Редактировать информацию о тесте</li>
+                <li>Назначить тест конкретной группе</li>
+                <li>Просмотреть статистику прохождения</li>
+            </ul>
+            
+            <div class="tip-box">
+                <div class="tip-title"><i class="fa-solid fa-lightbulb"></i> Совет</div>
+                <p>Создавайте сбалансированные тесты с вопросами разной сложности. Это поможет более точно оценить уровень знаний студентов.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Анализ результатов -->
+    <div id="stats" class="tab-content">
+        <div class="help-section">
+            <h3 class="help-subtitle">Анализ результатов</h3>
+            <p class="help-text">
+                Система предоставляет подробную статистику и аналитику по результатам тестирования.
+            </p>
+            
+            <h4 class="help-subtitle">Просмотр результатов тестов</h4>
+            <p class="help-text">Чтобы просмотреть результаты, перейдите в раздел «Просмотр результатов». Здесь вы увидите:</p>
+            <ul class="step-list">
+                <li>Общую статистику по всем тестам (количество тестов, попыток, средний балл, процент сдачи)</li>
+                <li>Таблицу со всеми тестами и их показателями:
+                    <ul>
+                        <li>Название теста</li>
+                        <li>Дата создания</li>
+                        <li>Статус теста</li>
+                        <li>Количество вопросов</li>
+                        <li>Сложность</li>
+                        <li>Назначенная группа</li>
+                        <li>Количество попыток</li>
+                        <li>Количество уникальных студентов</li>
+                        <li>Средний балл</li>
+                        <li>Процент сдачи</li>
+                    </ul>
+                </li>
+                <li>Кнопку для перехода к подробной статистике по каждому тесту</li>
+            </ul>
+            
+            <h4 class="help-subtitle">Подробная статистика теста</h4>
+            <p class="help-text">При переходе к подробной статистике вы увидите:</p>
+            <ul class="step-list">
+                <li>Общие показатели теста (средний балл, проходной балл, процент сдачи)</li>
+                <li>Графики распределения оценок</li>
+                <li>Статистику по каждому вопросу (сложность, процент правильных ответов)</li>
+                <li>Список студентов с их результатами</li>
+                <li>Динамику прохождения теста по времени</li>
+                <li>Возможность экспорта данных в различные форматы</li>
+            </ul>
+            
+            <h4 class="help-subtitle">Проверка открытых вопросов</h4>
+            <p class="help-text">Для проверки открытых вопросов:</p>
+            <ol class="step-list">
+                <li>Перейдите в раздел «Проверка открытых вопросов»</li>
+                <li>Выберите тест, который содержит непроверенные ответы</li>
+                <li>Просмотрите ответы студентов</li>
+                <li>Оцените каждый ответ, указав количество баллов</li>
+                <li>При необходимости добавьте комментарий</li>
+                <li>Нажмите «Сохранить оценку»</li>
+            </ol>
+            
+            <div class="tip-box">
+                <div class="tip-title"><i class="fa-solid fa-lightbulb"></i> Совет</div>
+                <p>Регулярно анализируйте статистику по вопросам — это поможет выявить самые сложные темы для студентов и скорректировать учебную программу.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Управление группами -->
+    <div id="groups" class="tab-content">
+        <div class="help-section">
+            <h3 class="help-subtitle">Управление группами</h3>
+            <p class="help-text">
+                Раздел управления группами позволяет организовать студентов по учебным группам и назначать им тесты.
+            </p>
+            
+            <h4 class="help-subtitle">Просмотр списка групп</h4>
+            <p class="help-text">Чтобы увидеть список групп, перейдите в раздел «Группы». Здесь вы увидите:</p>
+            <ul class="step-list">
+                <li>Список всех групп, закрепленных за вами</li>
+                <li>Код группы</li>
+                <li>Количество студентов в каждой группе</li>
+                <li>Курс, факультет и другую информацию о группе</li>
+                <li>Ссылки для перехода к подробной информации о группе</li>
+            </ul>
+            
+            <h4 class="help-subtitle">Управление студентами группы</h4>
+            <p class="help-text">При переходе к детальной информации о группе вы сможете:</p>
+            <ul class="step-list">
+                <li>Просмотреть список студентов группы</li>
+                <li>Увидеть информацию о каждом студенте</li>
+                <li>Просмотреть учебную активность студентов</li>
+                <li>Отправлять уведомления всей группе</li>
+                <li>Назначить тесты группе</li>
+            </ul>
+            
+            <h4 class="help-subtitle">Назначение теста группе</h4>
+            <ol class="step-list">
+                <li>Перейдите в «Архив тестов»</li>
+                <li>Выберите нужный тест</li>
+                <li>Нажмите на «Детали теста»</li>
+                <li>В разделе «Назначить группе» выберите нужную группу из выпадающего списка</li>
+                <li>Нажмите «Назначить»</li>
+                <li>После этого тест станет доступен всем студентам выбранной группы</li>
+            </ol>
+            
+            <div class="tip-box">
+                <div class="tip-title"><i class="fa-solid fa-lightbulb"></i> Совет</div>
+                <p>Используйте раздел «Группы» для мониторинга успеваемости целых учебных групп. Это поможет выявить общие проблемы в обучении и скорректировать программу.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="help-section">
+        <div class="tip-box">
+            <div class="tip-title"><i class="fa-solid fa-info-circle"></i> Дополнительная информация</div>
+            <p>Если у вас возникли вопросы или предложения по улучшению системы, пожалуйста, обратитесь к администратору. Мы постоянно работаем над совершенствованием платформы и ценим ваш вклад в её развитие.</p>
+        </div>
+    </div>
+    
+</div>
+
+<script>
+function switchTab(tabId) {
+    // Скрываем все вкладки
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Убираем активное состояние у всех кнопок вкладок
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Показываем нужную вкладку
+    document.getElementById(tabId).classList.add('active');
+    
+    // Добавляем активное состояние нужной кнопке
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        if (tab.textContent.trim() === getTabName(tabId)) {
+            tab.classList.add('active');
+        }
+    });
+}
+
+function getTabName(tabId) {
+    switch(tabId) {
+        case 'overview': return 'Обзор';
+        case 'tests': return 'Управление тестами';
+        case 'stats': return 'Анализ результатов';
+        case 'groups': return 'Управление группами';
+        default: return '';
+    }
+}
+</script>
+{% endblock %} 

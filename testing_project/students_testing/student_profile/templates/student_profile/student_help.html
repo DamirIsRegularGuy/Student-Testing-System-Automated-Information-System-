@@ -1,0 +1,307 @@
+{% extends 'student_profile/base_student_profile.html' %}
+
+{% block title %}Руководство для студентов{% endblock %}
+
+{% block content %}
+<style>
+    .help-content {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .help-section {
+        margin-bottom: 40px;
+    }
+    
+    .help-title {
+        font-size: 28px;
+        color: #3498db;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .help-title i {
+        margin-right: 15px;
+        font-size: 24px;
+    }
+    
+    .help-subtitle {
+        font-size: 22px;
+        color: #fff;
+        margin: 25px 0 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .help-text {
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+    
+    .step-list {
+        margin-left: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .step-list li {
+        margin-bottom: 10px;
+        padding-left: 10px;
+    }
+    
+    .tip-box {
+        background: rgba(52, 152, 219, 0.1);
+        border-left: 4px solid #3498db;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 0 5px 5px 0;
+    }
+    
+    .tip-title {
+        font-size: 18px;
+        color: #3498db;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .tip-title i {
+        margin-right: 10px;
+    }
+    
+    .help-card {
+        background: #1E2429;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .help-card-title {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: #3498db;
+    }
+    
+    .nav-tabs {
+        display: flex;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 20px;
+    }
+    
+    .nav-tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+        margin-right: 10px;
+    }
+    
+    .nav-tab.active {
+        border-bottom: 3px solid #3498db;
+        color: #3498db;
+    }
+    
+    .tab-content {
+        display: none;
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+</style>
+
+<div class="card help-content">
+    <h2 class="help-title"><i class="fa-solid fa-circle-question"></i> Руководство для студентов</h2>
+    
+    <div class="nav-tabs">
+        <div class="nav-tab active" onclick="switchTab('overview')">Обзор системы</div>
+        <div class="nav-tab" onclick="switchTab('tests')">Прохождение тестов</div>
+        <div class="nav-tab" onclick="switchTab('results')">Анализ результатов</div>
+        <div class="nav-tab" onclick="switchTab('profile')">Профиль и настройки</div>
+    </div>
+    
+    <!-- Обзор системы -->
+    <div id="overview" class="tab-content active">
+        <div class="help-section">
+            <h3 class="help-subtitle">Добро пожаловать в систему тестирования!</h3>
+            <p class="help-text">
+                Система тестирования предназначена для проверки ваших знаний по различным предметам. 
+                Эта платформа поможет вам готовиться к экзаменам, проверять свои знания и отслеживать прогресс в обучении.
+            </p>
+            
+            <div class="help-card">
+                <h4 class="help-card-title">Основные разделы системы:</h4>
+                <ul class="step-list">
+                    <li><strong>Панель управления</strong> — общий обзор ваших результатов и статистики</li>
+                    <li><strong>Доступные тесты</strong> — список тестов, которые вы можете пройти</li>
+                    <li><strong>Результаты</strong> — подробная информация о ваших результатах прохождения тестов</li>
+                    <li><strong>Уведомления</strong> — сообщения от преподавателей и системы</li>
+                    <li><strong>Личный профиль</strong> — настройки вашего профиля</li>
+                </ul>
+            </div>
+            
+            <div class="tip-box">
+                <div class="tip-title"><i class="fa-solid fa-lightbulb"></i> Совет</div>
+                <p>Регулярно проверяйте раздел «Доступные тесты», чтобы не пропустить новые тесты и дедлайны, установленные преподавателями.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Прохождение тестов -->
+    <div id="tests" class="tab-content">
+        <div class="help-section">
+            <h3 class="help-subtitle">Прохождение тестов</h3>
+            <p class="help-text">
+                В этом разделе вы найдете информацию о том, как проходить тесты в системе.
+            </p>
+            
+            <h4 class="help-subtitle">Как начать прохождение теста</h4>
+            <ol class="step-list">
+                <li>Перейдите в раздел «Доступные тесты»</li>
+                <li>Выберите тест из списка доступных</li>
+                <li>Внимательно прочитайте описание теста, обратите внимание на:
+                    <ul>
+                        <li>Время на выполнение</li>
+                        <li>Дедлайн (срок сдачи)</li>
+                        <li>Количество доступных попыток</li>
+                        <li>Проходной балл</li>
+                    </ul>
+                </li>
+                <li>Нажмите кнопку «Начать тест»</li>
+                <li>Система начнет отсчет времени. Внимательно читайте каждый вопрос</li>
+                <li>Выберите правильный ответ или введите ответ в поле (зависит от типа вопроса)</li>
+                <li>Используйте кнопки навигации для перехода между вопросами</li>
+                <li>По завершении нажмите кнопку «Завершить тест»</li>
+                <li>Система покажет результаты теста и статистику</li>
+            </ol>
+            
+            <h4 class="help-subtitle">Типы вопросов</h4>
+            <p class="help-text">В системе вы можете встретить различные типы вопросов:</p>
+            <ul class="step-list">
+                <li><strong>Одиночный выбор</strong> — нужно выбрать один правильный ответ из нескольких</li>
+                <li><strong>Множественный выбор</strong> — нужно выбрать несколько правильных ответов</li>
+                <li><strong>Открытый вопрос</strong> — требуется ввести развернутый ответ (проверяется преподавателем)</li>
+                <li><strong>Короткий ответ</strong> — нужно ввести короткий текстовый ответ</li>
+                <li><strong>Сопоставление</strong> — нужно сопоставить элементы из двух списков</li>
+            </ul>
+            
+            <h4 class="help-subtitle">Советы по прохождению тестов</h4>
+            <ul class="step-list">
+                <li>Внимательно читайте вопросы и все варианты ответов</li>
+                <li>Следите за временем — таймер показывает оставшееся время</li>
+                <li>Если не знаете ответ, пропустите вопрос и вернитесь к нему позже</li>
+                <li>Используйте функцию «Сохранить ответ» для сохранения промежуточных результатов</li>
+                <li>Перед завершением проверьте, что вы ответили на все вопросы</li>
+            </ul>
+            
+            <div class="tip-box">
+                <div class="tip-title"><i class="fa-solid fa-lightbulb"></i> Совет</div>
+                <p>Если у вас несколько попыток прохождения теста, используйте первую попытку для ознакомления с типами вопросов, а следующие — для улучшения результата.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Анализ результатов -->
+    <div id="results" class="tab-content">
+        <div class="help-section">
+            <h3 class="help-subtitle">Анализ результатов</h3>
+            <p class="help-text">
+                После прохождения тестов вы можете анализировать свои результаты и отслеживать прогресс.
+            </p>
+            
+            <h4 class="help-subtitle">Страница результатов</h4>
+            <p class="help-text">На странице «Результаты» вы увидите:</p>
+            <ul class="step-list">
+                <li>Общую статистику по всем пройденным тестам:
+                    <ul>
+                        <li>Общее количество пройденных тестов</li>
+                        <li>Количество успешно пройденных тестов</li>
+                        <li>Количество не пройденных тестов</li>
+                        <li>Процент успешного прохождения</li>
+                    </ul>
+                </li>
+                <li>График динамики результатов, показывающий ваш прогресс по месяцам</li>
+                <li>Информацию о лучшем и худшем результатах</li>
+                <li>Детальную таблицу с результатами по каждому тесту</li>
+            </ul>
+            
+            <h4 class="help-subtitle">Детальный анализ результата</h4>
+            <p class="help-text">Нажав на кнопку «Подробнее» в таблице результатов, вы можете просмотреть:</p>
+            <ul class="step-list">
+                <li>Информацию о конкретной попытке прохождения теста</li>
+                <li>Правильные и неправильные ответы</li>
+                <li>Комментарии преподавателя (если есть)</li>
+                <li>Рекомендации по улучшению результатов</li>
+                <li>Статистику по вопросам, на которые вы ответили неверно</li>
+            </ul>
+            
+            <h4 class="help-subtitle">Интерпретация графиков и статистики</h4>
+            <p class="help-text">На графике динамики результатов вы можете видеть:</p>
+            <ul class="step-list">
+                <li><strong>Средний балл</strong> — среднее значение ваших результатов за каждый месяц</li>
+                <li><strong>Максимальный балл</strong> — лучший результат за каждый месяц</li>
+                <li><strong>Количество тестов</strong> — сколько тестов вы прошли в каждом месяце</li>
+            </ul>
+            
+            <div class="tip-box">
+                <div class="tip-title"><i class="fa-solid fa-lightbulb"></i> Совет</div>
+                <p>Регулярно анализируйте свои результаты, обращайте внимание на темы, где у вас возникают трудности, и уделяйте им больше внимания при подготовке.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Профиль и настройки -->
+    <div id="profile" class="tab-content">
+        <div class="help-section">
+            <h3 class="help-subtitle">Профиль и настройки</h3>
+            <p class="help-text">
+                В этом разделе вы найдете информацию о настройках личного профиля и управлении аккаунтом.
+            </p>
+            
+            <h4 class="help-subtitle">Личный профиль</h4>
+            <p class="help-text">В разделе «Личный профиль» вы можете:</p>
+            <ul class="step-list">
+                <li>Просмотреть информацию о своем профиле</li>
+                <li>Изменить персональные данные (имя, фамилия, email)</li>
+                <li>Обновить фотографию профиля</li>
+                <li>Изменить пароль</li>
+                <li>Просмотреть информацию о своей учебной группе</li>
+            </ul>
+            
+            <h4 class="help-subtitle">Уведомления</h4>
+            <p class="help-text">В разделе «Уведомления» вы можете:</p>
+            <ul class="step-list">
+                <li>Просмотреть все сообщения от преподавателей</li>
+                <li>Получать оповещения о новых тестах</li>
+                <li>Узнавать о проверенных открытых вопросах</li>
+                <li>Получать напоминания о дедлайнах</li>
+            </ul>
+            
+            <div class="tip-box">
+                <div class="tip-title"><i class="fa-solid fa-lightbulb"></i> Совет</div>
+                <p>Регулярно проверяйте раздел «Уведомления», чтобы быть в курсе всех новостей и изменений в системе.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function switchTab(tabId) {
+            // Скрываем все вкладки
+            document.querySelectorAll('.tab-content').forEach(function(tab) {
+                tab.classList.remove('active');
+            });
+            
+            // Удаляем активный класс у всех кнопок навигации
+            document.querySelectorAll('.nav-tab').forEach(function(tab) {
+                tab.classList.remove('active');
+            });
+            
+            // Показываем выбранную вкладку
+            document.getElementById(tabId).classList.add('active');
+            
+            // Добавляем активный класс к кнопке, которая была нажата
+            document.querySelector('.nav-tab[onclick="switchTab(\'' + tabId + '\')"]').classList.add('active');
+        }
+    </script>
+</div>
+{% endblock %} 

@@ -1,0 +1,408 @@
+{% extends 'main_app/base_admin_profile.html' %}
+
+{% block title %}Информация о пользователе{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2><i class="fa-solid fa-user-check"></i> Информация о пользователе</h2>
+    
+    <div class="action-bar">
+        <a href="{% url 'user_list' %}" class="btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Назад к списку пользователей
+        </a>
+    </div>
+
+    <div class="user-info-card">
+        <div class="user-header">
+            <div class="user-avatar">
+                {% if user.student_profile.foto_url or user.teacher_profile.foto_url or user.admin_profile.foto_url %}
+                    <img src="{% if user.student_profile %}{{ user.student_profile.foto_url }}{% elif user.teacher_profile %}{{ user.teacher_profile.foto_url }}{% else %}{{ user.admin_profile.foto_url }}{% endif %}" alt="{{ user.username }}">
+                {% else %}
+                    <i class="fa-solid fa-user"></i>
+                {% endif %}
+            </div>
+            <div class="user-main-info">
+                <h3>{{ user.first_name }} {{ user.last_name }}</h3>
+                <div class="user-username">{{ user.username }}</div>
+                <div class="user-type">
+                    {% if user.admin_profile %}
+                        <span class="status-badge admin">Администратор</span>
+                    {% elif user.teacher_profile %}
+                        <span class="status-badge teacher">Преподаватель</span>
+                    {% elif user.student_profile %}
+                        <span class="status-badge student">Студент</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <form method="POST" action="{% url 'user_update' user.pk %}">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            
+            <div class="detail-section">
+                <h4><i class="fa-solid fa-info-circle"></i> Основная информация</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Имя пользователя:</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="form-group">
+                        <label>Имя:</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="form-group">
+                        <label>Фамилия:</label>
+                        {{ form.last_name }}
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="form-group form-check">
+                        <label>Активен:</label>
+                        {{ form.is_active }}
+                    </div>
+                </div>
+            </div>
+
+            {% if user.admin_profile %}
+            <div class="detail-section">
+                <h4><i class="fa-solid fa-shield-alt"></i> Информация администратора</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Уровень доступа:</label>
+                        {{ form.admin_level }}
+                    </div>
+                    <div class="form-group">
+                        <label>Разрешения:</label>
+                        {{ form.permissions }}
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Заметки администратора:</label>
+                        {{ form.admin_notes }}
+                    </div>
+                </div>
+            </div>
+            {% elif user.teacher_profile %}
+            <div class="detail-section">
+                <h4><i class="fa-solid fa-chalkboard-teacher"></i> Информация преподавателя</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>ID преподавателя:</label>
+                        {{ form.teacher_id }}
+                    </div>
+                    <div class="form-group">
+                        <label>Кафедра:</label>
+                        {{ form.department }}
+                    </div>
+                    <div class="form-group">
+                        <label>Должность:</label>
+                        {{ form.position }}
+                    </div>
+                    <div class="form-group">
+                        <label>Учёная степень:</label>
+                        {{ form.degree }}
+                    </div>
+                </div>
+            </div>
+            {% elif user.student_profile %}
+            <div class="detail-section">
+                <h4><i class="fa-solid fa-graduation-cap"></i> Информация студента</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>ID студента:</label>
+                        {{ form.student_id }}
+                    </div>
+                    <div class="form-group">
+                        <label>Группа:</label>
+                        {{ form.group }}
+                    </div>
+                    <div class="form-group">
+                        <label>Год обучения:</label>
+                        {{ form.year }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="detail-section">
+                <h4><i class="fa-solid fa-user-circle"></i> Дополнительная информация</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Дата рождения:</label>
+                        {{ form.birth_dt }}
+                    </div>
+                    <div class="form-group">
+                        <label>URL фото:</label>
+                        {{ form.foto_url }}
+                    </div>
+                    <div class="form-group">
+                        <label>Дата добавления:</label>
+                        <div class="info-field">{{ created_at }}</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Дата последнего изменения:</label>
+                        <div class="info-field">{{ updated_at }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-primary">
+                    <i class="fa-solid fa-save"></i> Сохранить
+                </button>
+                <a href="{% url 'user_reset_password' user.pk %}" class="btn-info">
+                    <i class="fa-solid fa-key"></i> Сбросить пароль
+                </a>
+                <a href="{% url 'user_delete' user.pk %}" class="btn-danger" onclick="return confirm('Вы уверены, что хотите удалить пользователя?');">
+                    <i class="fa-solid fa-trash"></i> Удалить
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .action-bar {
+        display: flex;
+        justify-content: flex-start;
+        margin-bottom: 20px;
+    }
+    
+    .btn-secondary {
+        background-color: #1E2429;
+        color: #95A5A6;
+        font-weight: 600;
+        border-radius: 5px;
+        padding: 8px 16px;
+        border: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .btn-secondary i {
+        margin-right: 8px;
+    }
+    
+    .btn-secondary:hover {
+        background-color: #2C3E50;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+    
+    .user-info-card {
+        background-color: #1E2429;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+    
+    .user-header {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        background: rgba(243, 156, 18, 0.05);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .user-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(243, 156, 18, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        color: #F39C12;
+        font-size: 32px;
+        overflow: hidden;
+    }
+    
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .user-main-info h3 {
+        font-size: 22px;
+        color: #fff;
+        margin-bottom: 5px;
+    }
+    
+    .user-username {
+        color: #95A5A6;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+    
+    .user-type {
+        margin-top: 5px;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-badge.admin {
+        background-color: rgba(243, 156, 18, 0.2);
+        color: #F39C12;
+    }
+    
+    .status-badge.teacher {
+        background-color: rgba(46, 204, 113, 0.2);
+        color: #2ECC71;
+    }
+    
+    .status-badge.student {
+        background-color: rgba(52, 152, 219, 0.2);
+        color: #3498DB;
+    }
+    
+    .detail-section {
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .detail-section:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-section h4 {
+        color: #F39C12;
+        margin-bottom: 15px;
+        font-size: 16px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+    
+    .detail-section h4 i {
+        margin-right: 8px;
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+    
+    .form-group label {
+        color: #95A5A6;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+    
+    .form-check {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .form-check input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+    }
+    
+    input, select, textarea {
+        background-color: rgba(255, 255, 255, 0.07);
+        border: 1px solid #34495E;
+        border-radius: 5px;
+        padding: 10px 12px;
+        color: #fff;
+        font-size: 14px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+        border-color: #F39C12;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.2);
+    }
+    
+    textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+    
+    .info-field {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 5px;
+        padding: 12px;
+        color: #fff;
+        font-size: 15px;
+    }
+    
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 20px;
+    }
+    
+    .btn-primary, .btn-info, .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .btn-primary {
+        background-color: #F39C12;
+        color: #fff;
+    }
+    
+    .btn-primary:hover {
+        background-color: #E67E22;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-info {
+        background-color: #3498DB;
+        color: #fff;
+    }
+    
+    .btn-info:hover {
+        background-color: #2980B9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-danger {
+        background-color: #E74C3C;
+        color: #fff;
+    }
+    
+    .btn-danger:hover {
+        background-color: #C0392B;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-primary i, .btn-info i, .btn-danger i {
+        margin-right: 8px;
+    }
+</style>
+{% endblock %}

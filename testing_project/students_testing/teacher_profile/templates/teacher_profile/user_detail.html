@@ -1,0 +1,239 @@
+{% extends 'teacher_profile/base_teacher_profile.html' %}
+
+{% block title %}Просмотр пользователя{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2><i class="fa-solid fa-user-check"></i> Информация о студенте</h2>
+    
+    <div class="action-bar">
+        <a href="{% url 'teacher_profile:group_student_list' user.student_profile.group.pk %}" class="btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Назад к списку студентов
+        </a>
+    </div>
+
+    <div class="user-info-card">
+        <div class="user-header">
+            <div class="user-avatar">
+                {% if user.student_profile.foto_url %}
+                    <img src="{{ user.student_profile.foto_url }}" alt="{{ user.username }}">
+                {% else %}
+                    <i class="fa-solid fa-user-graduate"></i>
+                {% endif %}
+            </div>
+            <div class="user-main-info">
+                <h3>{{ user.first_name }} {{ user.last_name }}</h3>
+                <div class="user-username">{{ user.username }}</div>
+            </div>
+        </div>
+        
+        <div class="detail-section">
+            <h4>Основная информация</h4>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Имя:</label>
+                    <div class="info-field">{{ user.first_name }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Фамилия:</label>
+                    <div class="info-field">{{ user.last_name }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email:</label>
+                    <div class="info-field">{{ user.email|default:"Не указан" }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Статус аккаунта:</label>
+                    <div class="info-field">
+                        {% if user.is_active %}
+                            <span class="status-badge active">Активен</span>
+                        {% else %}
+                            <span class="status-badge inactive">Неактивен</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="detail-section">
+            <h4>Информация о студенте</h4>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>ID студента:</label>
+                    <div class="info-field">{{ user.student_profile.student_id }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Группа:</label>
+                    <div class="info-field">{{ user.student_profile.group }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Год обучения:</label>
+                    <div class="info-field">{{ user.student_profile.year }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Дата рождения:</label>
+                    <div class="info-field">{{ user.student_profile.birth_dt|date:'d.m.Y'|default:"Не указана" }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="detail-section">
+            <h4>Системная информация</h4>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Дата добавления:</label>
+                    <div class="info-field">{{ created_at|date:'d.m.Y H:i' }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Дата последнего изменения:</label>
+                    <div class="info-field">{{ updated_at|date:'d.m.Y H:i' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .action-bar {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+    
+    .btn-secondary {
+        background-color: #1E2429;
+        color: #95A5A6;
+        font-weight: 600;
+        border-radius: 5px;
+        padding: 8px 16px;
+        border: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .btn-secondary i {
+        margin-right: 8px;
+    }
+    
+    .btn-secondary:hover {
+        background-color: #2C3E50;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+    
+    .user-info-card {
+        background-color: #1E2429;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+    
+    .user-header {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        background: rgba(46, 204, 113, 0.05);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .user-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(46, 204, 113, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        color: #2ECC71;
+        font-size: 32px;
+        overflow: hidden;
+    }
+    
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .user-main-info h3 {
+        font-size: 22px;
+        color: #fff;
+        margin-bottom: 5px;
+    }
+    
+    .user-username {
+        color: #95A5A6;
+        font-size: 14px;
+    }
+    
+    .detail-section {
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .detail-section:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-section h4 {
+        color: #2ECC71;
+        margin-bottom: 15px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group label {
+        color: #95A5A6;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+    
+    .info-field {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 5px;
+        padding: 12px;
+        color: #fff;
+        font-size: 15px;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    
+    .status-badge.active {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ECC71;
+    }
+    
+    .status-badge.inactive {
+        background: rgba(231, 76, 60, 0.2);
+        color: #E74C3C;
+    }
+</style>
+{% endblock %}

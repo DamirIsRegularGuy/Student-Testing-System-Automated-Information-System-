@@ -1,0 +1,32 @@
+{% extends 'main_app/base_admin_profile.html' %}
+{% block content %}
+<div class="card">
+  <h2><i class="fa-solid fa-user-clock"></i> Журнал активности</h2>
+  <table class="admin-table">
+    <tr>
+      <th>Тип</th>
+      <th>Объект</th>
+      <th>Пользователь</th>
+      <th>Действие</th>
+      <th>Время</th>
+    </tr>
+    {% for e in events %}
+      <tr>
+        <td>{{ e.type }}</td>
+        <td>{{ e.name }}</td>
+        <td>
+          {% if e.user %}
+            {{ e.user.get_full_name|default:e.user.username }}
+          {% else %}
+            <span style="color:#aaa;">—</span>
+          {% endif %}
+        </td>
+        <td>{{ e.action }}</td>
+        <td>{{ e.updated_at|date:'d.m.Y H:i:s' }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Нет активности</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %} 

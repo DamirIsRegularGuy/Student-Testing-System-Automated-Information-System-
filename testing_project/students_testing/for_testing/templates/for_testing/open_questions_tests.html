@@ -1,0 +1,17 @@
+{% extends 'teacher_profile/base_teacher_profile.html' %}
+{% block content %}
+<div class="card">
+  <h2><i class="fa-solid fa-user-edit"></i> Проверка открытых вопросов: Ваши тесты</h2>
+  <div class="dashboard-grid">
+    {% for test in tests %}
+      <div class="test-metric">
+        <div class="metric-title">{{ test.title }}</div>
+        <div class="metric-value">{{ test.total_questions }} вопросов</div>
+        <a href="{% url 'for_testing:open_questions_students' test.id %}" class="btn">Проверить</a>
+      </div>
+    {% empty %}
+      <div>У вас нет тестов.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %} 

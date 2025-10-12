@@ -1,0 +1,268 @@
+{% extends base_template %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* Общие переменные */
+    --dark-gray: #34495E;
+    --dark-bg: #212121;
+    --almost-black: #141414;
+    --font-family: 'Inter', sans-serif;
+    --bg-color: #F7F7F7;
+    --bg-dark: #141414;
+    
+    /* Переменные для студентов (оранжевая схема) */
+    --student-primary: #F39C12;
+    --student-primary-hover: #e08b11;
+    --student-primary-rgb: 243, 156, 18;
+    --student-dark-bg: #1E1E1E;
+    --student-dark-panel: #252525;
+    --student-light: rgba(243, 156, 18, 0.1);
+    
+    /* Переменные для преподавателей (зеленая схема) */
+    --teacher-primary: #2ECC71;
+    --teacher-primary-hover: #27ae60;
+    --teacher-primary-rgb: 46, 204, 113;
+    --teacher-dark-bg: #1E2429;
+    --teacher-dark-panel: #212830;
+    --teacher-light: rgba(46, 204, 113, 0.1);
+    
+    /* Переменные для администраторов (синяя схема) */
+    --admin-primary: #3498DB;
+    --admin-primary-hover: #2980b9;
+    --admin-primary-rgb: 52, 152, 219;
+    --admin-dark-bg: #1A1F25;
+    --admin-dark-panel: #20272E;
+    --admin-light: rgba(52, 152, 219, 0.1);
+    
+    /* Дефолтные значения - будут переопределены в зависимости от роли */
+    --primary: var(--student-primary);
+    --primary-hover: var(--student-primary-hover);
+    --primary-rgb: var(--student-primary-rgb);
+    --primary-light: var(--student-light);
+    --dark-panel: var(--student-dark-panel);
+  }
+
+  .role-student {
+    --primary: var(--student-primary);
+    --primary-hover: var(--student-primary-hover);
+    --primary-rgb: var(--student-primary-rgb);
+    --font-family: 'Inter', sans-serif;
+    --bg-color: #F7F7F7;
+    --bg-dark: var(--student-dark-bg);
+    --dark-panel: var(--student-dark-panel);
+    --primary-light: var(--student-light);
+  }
+
+  .role-teacher {
+    --primary: var(--teacher-primary);
+    --primary-hover: var(--teacher-primary-hover);
+    --primary-rgb: var(--teacher-primary-rgb);
+    --font-family: 'Roboto', sans-serif;
+    --bg-color: #F9FAFB;
+    --bg-dark: var(--teacher-dark-bg);
+    --dark-panel: var(--teacher-dark-panel);
+    --primary-light: var(--teacher-light);
+  }
+
+  .role-admin {
+    --primary: var(--admin-primary);
+    --primary-hover: var(--admin-primary-hover);
+    --primary-rgb: var(--admin-primary-rgb);
+    --font-family: 'Montserrat', sans-serif;
+    --bg-color: #FFFFFF;
+    --bg-dark: var(--admin-dark-bg);
+    --dark-panel: var(--admin-dark-panel);
+    --primary-light: var(--admin-light);
+  }
+
+  body {
+    font-family: var(--font-family);
+    background-color: var(--bg-color);
+    color: var(--dark-gray);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  .dark body {
+    background-color: var(--bg-dark);
+    color: #f1f5f9;
+  }
+
+  /* Общие стили компонентов */
+  
+  .glassmorphism {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 1rem;
+    transition: all 0.3s ease;
+  }
+  
+  .dark .glassmorphism {
+    background: rgba(33, 33, 33, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid var(--dark-gray);
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
+  
+  .dark .card {
+    background: var(--dark-bg);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .card-accent {
+    border-left: 4px solid var(--primary);
+  }
+
+  .btn {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--primary);
+    color: white;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+
+  .btn:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px) scale(1.02);
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s ease, height 0.4s ease;
+    z-index: 0;
+  }
+
+  .btn:hover::after {
+    width: 200px;
+    height: 200px;
+  }
+
+  .btn > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Специфичные стили для разных ролей */
+  .role-student .btn {
+    background: linear-gradient(to right, var(--student-primary), var(--student-primary-hover));
+  }
+  
+  .role-student .btn:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 4px 12px rgba(var(--student-primary-rgb), 0.3);
+  }
+  
+  .role-teacher .btn {
+    background: linear-gradient(to right, var(--teacher-primary), var(--teacher-primary-hover));
+  }
+  
+  .role-teacher .btn:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 4px 12px rgba(var(--teacher-primary-rgb), 0.3);
+  }
+  
+  .role-admin .btn {
+    background: linear-gradient(to right, var(--admin-primary), var(--admin-primary-hover));
+  }
+  
+  .role-admin .btn:hover {
+    transform: translateY(-1px) scale(1.01);
+    box-shadow: 0 4px 12px rgba(var(--admin-primary-rgb), 0.3);
+  }
+  
+  /* Стили для neo-card используемой в других шаблонах */
+  .neo-card {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  
+  .dark .neo-card {
+    background: var(--dark-bg);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  }
+  
+  .role-student .neo-card {
+    border-left: 4px solid var(--student-primary);
+  }
+  
+  .role-teacher .neo-card {
+    border-left: 4px solid var(--teacher-primary);
+  }
+  
+  .role-admin .neo-card {
+    border-left: 4px solid var(--admin-primary);
+  }
+  
+  /* Общие элементы взаимодействия */
+  input, select, textarea, button {
+    transition: all 0.3s ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.2);
+    transform: scale(1.01);
+  }
+  
+  /* Системные сообщения и уведомления */
+  .alert-success {
+    background-color: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    color: var(--primary);
+  }
+  
+  .role-student .text-accent {
+    color: var(--student-primary);
+  }
+  
+  .role-teacher .text-accent {
+    color: var(--teacher-primary);
+  }
+  
+  .role-admin .text-accent {
+    color: var(--admin-primary);
+  }
+  
+  .bg-primary {
+    background-color: var(--primary);
+  }
+  
+  .border-primary {
+    border-color: var(--primary);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="{% if profile_type == 'student' %}role-student{% elif profile_type == 'teacher' %}role-teacher{% elif profile_type == 'admin' %}role-admin{% endif %}">
+    {% block page_content %}
+    {% endblock %}
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+{% endblock %}

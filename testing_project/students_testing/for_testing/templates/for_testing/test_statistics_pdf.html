@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Статистика теста: {{ test.title }}</title>
+  <style>
+    body { font-family: DejaVu Sans, Arial, sans-serif; color: #222; margin: 0; padding: 0; }
+    h1, h2, h3 { margin: 0 0 10px 0; }
+    .section { margin-bottom: 32px; }
+    .table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    .table th, .table td { border: 1px solid #bbb; padding: 8px 12px; font-size: 14px; }
+    .table th { background: #f3f3f3; font-weight: bold; }
+    .table tr:nth-child(even) { background: #fafafa; }
+    .stat-label { color: #666; font-size: 13px; }
+    .stat-value { font-weight: bold; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Статистика теста</h1>
+  <h2>{{ test.title }}</h2>
+  <p>{{ test.description }}</p>
+
+  <div class="section">
+    <h3>Общие показатели</h3>
+    <table class="table">
+      <tr><th>Всего попыток</th><td>{{ total_attempts }}</td></tr>
+      <tr><th>Средний балл</th><td>{{ average_score|floatformat:1 }}%</td></tr>
+      <tr><th>Процент успешных</th><td>{{ pass_rate|floatformat:1 }}%</td></tr>
+      <tr><th>Средний балл (первая попытка)</th><td>{{ first_attempt_avg|floatformat:1 }}%</td></tr>
+      <tr><th>Средний балл (последняя попытка)</th><td>{{ last_attempt_avg|floatformat:1 }}%</td></tr>
+      <tr><th>Процент успешных (первая попытка)</th><td>{{ first_attempt_passrate|floatformat:1 }}%</td></tr>
+      <tr><th>Процент успешных (последняя попытка)</th><td>{{ last_attempt_passrate|floatformat:1 }}%</td></tr>
+      <tr><th>Количество вопросов</th><td>{{ question_stats|length }}</td></tr>
+      <tr><th>Уникальных студентов</th><td>{{ student_stats|length }}</td></tr>
+      <tr><th>Средний прогресс</th><td>{{ avg_progress|floatformat:1 }}%</td></tr>
+      <tr><th>Процент улучшивших результат</th><td>{{ percent_improved|floatformat:1 }}%</td></tr>
+      <tr><th>Процент сдавших с первой попытки</th><td>{{ percent_first_passed|floatformat:1 }}%</td></tr>
+      <tr><th>Среднее количество попыток</th><td>{{ avg_attempts|floatformat:1 }}</td></tr>
+      <tr><th>Минимум попыток</th><td>{{ min_attempts }}</td></tr>
+      <tr><th>Максимум попыток</th><td>{{ max_attempts }}</td></tr>
+      <tr><th>Среднее время прохождения</th><td>{{ avg_time }}</td></tr>
+      <tr><th>Минимальное время прохождения</th><td>{{ min_time }}</td></tr>
+      <tr><th>Максимальное время прохождения</th><td>{{ max_time }}</td></tr>
+      <tr><th>Самый быстрый студент</th><td>{% if fastest_user and fastest_time != 'Нет данных' %}{{ fastest_user.first_name }} {{ fastest_user.last_name }} ({{ fastest_time }}){% else %}Нет данных{% endif %}</td></tr>
+      <tr><th>Лучший результат</th><td>{% if best_user %}{{ best_user.first_name }} {{ best_user.last_name }} ({{ best_score|floatformat:1 }}%) {% else %}-{% endif %}</td></tr>
+      <tr><th>Средний процент ошибок</th><td>{{ avg_wrong|floatformat:1 }}%</td></tr>
+      <tr><th>Средний процент частично правильных</th><td>{{ avg_partial|floatformat:1 }}%</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>Студенты</h3>
+    <table class="table">
+      <tr>
+        <th>Студент</th>
+        <th>Лучший результат</th>
+        <th>Последний результат</th>
+        <th>Попытки</th>
+      </tr>
+      {% for stat in student_stats %}
+      <tr>
+        <td>{{ stat.student.first_name }} {{ stat.student.last_name }}<br><span class="stat-label">{{ stat.student.username }}</span></td>
+        <td>{% if stat.best_result %}{{ stat.best_result.percentage|floatformat:1 }}% ({{ stat.best_result.completed_at|date:"d.m.Y H:i" }}){% else %}-{% endif %}</td>
+        <td>{% if stat.latest_result %}{{ stat.latest_result.percentage|floatformat:1 }}% ({{ stat.latest_result.completed_at|date:"d.m.Y H:i" }}){% else %}-{% endif %}</td>
+        <td>{{ stat.attempt_count }} / {{ test.attempts }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">Нет данных</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>Вопросы</h3>
+    <table class="table">
+      <tr>
+        <th>№</th>
+        <th>Вопрос</th>
+        <th>Тип</th>
+        <th>Ответов</th>
+        <th>Корректность</th>
+      </tr>
+      {% for stat in question_stats %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ stat.question.question_text|truncatechars:100 }}</td>
+        <td>{{ stat.question.get_type_display }}</td>
+        <td>{{ stat.total_answers }}</td>
+        <td>{{ stat.correctness_rate|floatformat:1 }}%</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">Нет данных</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</body>
+</html> 

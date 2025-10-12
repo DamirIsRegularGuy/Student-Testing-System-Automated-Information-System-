@@ -1,0 +1,1069 @@
+{% extends base_template %}
+
+{% block content %}
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+<style>
+  /* Цветовые схемы для разных типов пользователей */
+  :root {
+    /* Студент - синяя схема */
+    --student-primary: #3498DB;
+    --student-secondary: #2980B9;
+    --student-light: rgba(52, 152, 219, 0.1);
+    --student-hover: rgba(52, 152, 219, 0.2);
+    
+    /* Преподаватель - зеленая схема */
+    --teacher-primary: #2ECC71;
+    --teacher-secondary: #27AE60;
+    --teacher-light: rgba(46, 204, 113, 0.1);
+    --teacher-hover: rgba(46, 204, 113, 0.2);
+    
+    /* Администратор - оранжевая схема */
+    --admin-primary: #F39C12;
+    --admin-secondary: #E67E22;
+    --admin-light: rgba(243, 156, 18, 0.1);
+    --admin-hover: rgba(243, 156, 18, 0.2);
+  }
+
+  .neo-card {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    overflow: hidden;
+  }
+  .dark .neo-card {
+    background: #1f2937;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  }
+  .neo-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  }
+  .dark .neo-card:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: white;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .dark .stat-card {
+    background: #1f2937;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  }
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  }
+  .dark .stat-card:hover {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    color: white;
+  }
+
+  .stat-value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #4f46e5;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #6b7280;
+  }
+
+  /* Общие стили для работы с разными типами пользователей */
+  .btn-primary {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    color: white;
+  }
+  
+  /* Стили для студента */
+  .student .btn-primary {
+    background-color: var(--student-primary);
+  }
+  .student .btn-primary:hover {
+    background-color: var(--student-secondary);
+  }
+  .student .tab-button:hover {
+    color: var(--student-primary);
+  }
+  .student .tab-button.active {
+    color: var(--student-primary);
+    border-bottom: 2px solid var(--student-primary);
+  }
+  .student .form-control:focus {
+    outline: none;
+    border-color: var(--student-primary);
+    box-shadow: 0 0 0 3px var(--student-light);
+  }
+  .student .stat-value {
+    color: var(--student-primary);
+  }
+  
+  /* Стили для преподавателя */
+  .teacher .btn-primary {
+    background-color: var(--teacher-primary);
+  }
+  .teacher .btn-primary:hover {
+    background-color: var(--teacher-secondary);
+  }
+  .teacher .tab-button:hover {
+    color: var(--teacher-primary);
+  }
+  .teacher .tab-button.active {
+    color: var(--teacher-primary);
+    border-bottom: 2px solid var(--teacher-primary);
+  }
+  .teacher .form-control:focus {
+    outline: none;
+    border-color: var(--teacher-primary);
+    box-shadow: 0 0 0 3px var(--teacher-light);
+  }
+  .teacher .stat-value {
+    color: var(--teacher-primary);
+  }
+  
+  /* Стили для администратора */
+  .admin .btn-primary {
+    background-color: var(--admin-primary);
+  }
+  .admin .btn-primary:hover {
+    background-color: var(--admin-secondary);
+  }
+  .admin .tab-button:hover {
+    color: var(--admin-primary);
+  }
+  .admin .tab-button.active {
+    color: var(--admin-primary);
+    border-bottom: 2px solid var(--admin-primary);
+  }
+  .admin .form-control:focus {
+    outline: none;
+    border-color: var(--admin-primary);
+    box-shadow: 0 0 0 3px var(--admin-light);
+  }
+  .admin .stat-value {
+    color: var(--admin-primary);
+  }
+
+  /* Удаляем стандартные стили, которые будут заменены динамическими */
+  .btn-primary {
+    background-color: transparent;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  .btn-primary:hover {
+    /* заменено в стилях по типу пользователя */
+  }
+
+  .tab-button:hover {
+    /* заменено в стилях по типу пользователя */
+  }
+  .tab-button.active {
+    /* заменено в стилях по типу пользователя */
+  }
+
+  .form-control:focus {
+    outline: none;
+    /* заменено в стилях по типу пользователя */
+  }
+
+  .stat-value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1;
+    /* цвет заменен в стилях по типу пользователя */
+  }
+
+  .btn-secondary {
+    background-color: #d1d5db;
+    color: #1f2937;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  .btn-secondary:hover {
+    background-color: #9ca3af;
+  }
+
+  .tab-buttons {
+    display: flex;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .dark .tab-buttons {
+    border-bottom: 1px solid #374151;
+  }
+
+  .tab-button {
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+    color: #6b7280;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .tab-button:hover {
+    color: #4f46e5;
+  }
+  .tab-button.active {
+    color: #4f46e5;
+    border-bottom: 2px solid #4f46e5;
+  }
+
+  .tab-content {
+    display: none;
+    padding: 1.5rem 0;
+  }
+  .tab-content.active {
+    display: block;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    background-color: white;
+    color: #1f2937;
+    transition: all 0.3s;
+  }
+  .dark .form-control {
+    background-color: #374151;
+    border-color: #4b5563;
+    color: #f9fafb;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+  }
+
+  /* Стили для профиля в зависимости от типа пользователя */
+  
+  /* Аватар */
+  .student .w-32.h-32.bg-indigo-100 {
+    background-color: rgba(52, 152, 219, 0.2);
+  }
+  .student .w-32.h-32 .text-indigo-500 {
+    color: var(--student-primary);
+  }
+  .student .inline-block.bg-indigo-100 {
+    background-color: rgba(52, 152, 219, 0.1);
+    color: var(--student-primary);
+  }
+  
+  .teacher .w-32.h-32.bg-indigo-100 {
+    background-color: rgba(46, 204, 113, 0.2);
+  }
+  .teacher .w-32.h-32 .text-indigo-500 {
+    color: var(--teacher-primary);
+  }
+  .teacher .inline-block.bg-indigo-100 {
+    background-color: rgba(46, 204, 113, 0.1);
+    color: var(--teacher-primary);
+  }
+  
+  .admin .w-32.h-32.bg-indigo-100 {
+    background-color: rgba(243, 156, 18, 0.2);
+  }
+  .admin .w-32.h-32 .text-indigo-500 {
+    color: var(--admin-primary);
+  }
+  .admin .inline-block.bg-indigo-100 {
+    background-color: rgba(243, 156, 18, 0.1);
+    color: var(--admin-primary);
+  }
+  
+  /* Иконки статистики */
+  .student .stat-icon.bg-indigo-500 {
+    background-color: var(--student-primary);
+  }
+  .student .stat-icon.bg-green-500,
+  .student .stat-icon.bg-blue-500,
+  .student .stat-icon.bg-purple-500,
+  .student .stat-icon.bg-pink-500,
+  .student .stat-icon.bg-yellow-500,
+  .student .stat-icon.bg-teal-500,
+  .student .stat-icon.bg-orange-500 {
+    background-color: var(--student-secondary);
+  }
+  
+  .teacher .stat-icon.bg-indigo-500 {
+    background-color: var(--teacher-primary);
+  }
+  .teacher .stat-icon.bg-green-500,
+  .teacher .stat-icon.bg-blue-500,
+  .teacher .stat-icon.bg-purple-500,
+  .teacher .stat-icon.bg-pink-500,
+  .teacher .stat-icon.bg-yellow-500,
+  .teacher .stat-icon.bg-teal-500,
+  .teacher .stat-icon.bg-orange-500 {
+    background-color: var(--teacher-secondary);
+  }
+  
+  .admin .stat-icon.bg-indigo-500 {
+    background-color: var(--admin-primary);
+  }
+  .admin .stat-icon.bg-green-500,
+  .admin .stat-icon.bg-blue-500,
+  .admin .stat-icon.bg-purple-500,
+  .admin .stat-icon.bg-pink-500,
+  .admin .stat-icon.bg-yellow-500,
+  .admin .stat-icon.bg-teal-500,
+  .admin .stat-icon.bg-orange-500 {
+    background-color: var(--admin-secondary);
+  }
+  
+  /* Текстовые элементы */
+  .student a.text-indigo-600 {
+    color: var(--student-primary);
+  }
+  .student a.text-indigo-600:hover {
+    color: var(--student-secondary);
+  }
+  
+  .teacher a.text-indigo-600 {
+    color: var(--teacher-primary);
+  }
+  .teacher a.text-indigo-600:hover {
+    color: var(--teacher-secondary);
+  }
+  
+  .admin a.text-indigo-600 {
+    color: var(--admin-primary);
+  }
+  .admin a.text-indigo-600:hover {
+    color: var(--admin-secondary);
+  }
+  
+  /* Ссылки в темном режиме */
+  .dark .student a.text-indigo-400 {
+    color: var(--student-primary);
+  }
+  .dark .student a.text-indigo-400:hover {
+    color: var(--student-secondary);
+  }
+  
+  .dark .teacher a.text-indigo-400 {
+    color: var(--teacher-primary);
+  }
+  .dark .teacher a.text-indigo-400:hover {
+    color: var(--teacher-secondary);
+  }
+  
+  .dark .admin a.text-indigo-400 {
+    color: var(--admin-primary);
+  }
+  .dark .admin a.text-indigo-400:hover {
+    color: var(--admin-secondary);
+  }
+
+  /* Таблицы, индикаторы статуса и другие элементы */
+  .student .bg-green-100.text-green-800 {
+    background-color: rgba(52, 152, 219, 0.2);
+    color: var(--student-primary);
+  }
+  .dark .student .bg-green-900.text-green-200 {
+    background-color: rgba(52, 152, 219, 0.4);
+    color: var(--student-primary);
+  }
+  
+  .teacher .bg-green-100.text-green-800 {
+    background-color: rgba(46, 204, 113, 0.2);
+    color: var(--teacher-primary);
+  }
+  .dark .teacher .bg-green-900.text-green-200 {
+    background-color: rgba(46, 204, 113, 0.4);
+    color: var(--teacher-primary);
+  }
+  
+  .admin .bg-green-100.text-green-800 {
+    background-color: rgba(243, 156, 18, 0.2);
+    color: var(--admin-primary);
+  }
+  .dark .admin .bg-green-900.text-green-200 {
+    background-color: rgba(243, 156, 18, 0.4);
+    color: var(--admin-primary);
+  }
+  
+  /* Карточки в темном режиме */
+  .dark .student .neo-card:hover {
+    box-shadow: 0 8px 30px rgba(52, 152, 219, 0.2);
+  }
+  
+  .dark .teacher .neo-card:hover {
+    box-shadow: 0 8px 30px rgba(46, 204, 113, 0.2);
+  }
+  
+  .dark .admin .neo-card:hover {
+    box-shadow: 0 8px 30px rgba(243, 156, 18, 0.2);
+  }
+  
+  /* Статистика в темном режиме */
+  .dark .student .stat-card:hover {
+    box-shadow: 0 10px 30px rgba(52, 152, 219, 0.2);
+  }
+  
+  .dark .teacher .stat-card:hover {
+    box-shadow: 0 10px 30px rgba(46, 204, 113, 0.2);
+  }
+  
+  .dark .admin .stat-card:hover {
+    box-shadow: 0 10px 30px rgba(243, 156, 18, 0.2);
+  }
+</style>
+
+<div class="bg-gray-50 dark:bg-gray-900 min-h-screen p-6 {{ profile_type }}">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Заголовок и навигация -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Личный кабинет</h1>
+      <p class="text-gray-600 dark:text-gray-400">
+        Управление личным профилем и доступ к персональной информации
+      </p>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="neo-card mb-8">
+      <div class="tab-buttons">
+        <button type="button" class="tab-button active" data-tab="profile">Профиль</button>
+        <button type="button" class="tab-button" data-tab="stats">Статистика</button>
+        {% if profile_type == 'student' %}
+        <button type="button" class="tab-button" data-tab="tests">История тестов</button>
+        {% elif profile_type == 'teacher' %}
+        <button type="button" class="tab-button" data-tab="created-tests">Созданные тесты</button>
+        {% elif profile_type == 'admin' %}
+        <button type="button" class="tab-button" data-tab="created-tests">Созданные тесты</button>
+        {% endif %}
+        <button type="button" class="tab-button" data-tab="settings">Настройки</button>
+      </div>
+
+      <!-- Содержимое вкладки "Профиль" -->
+      <div class="tab-content active p-6" id="profile-tab">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Карточка с фото и именем -->
+          <div class="neo-card p-6 text-center">
+            <div class="mb-4">
+              <div class="w-32 h-32 mx-auto bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center">
+                {% if user_profile.foto_url %}
+                  <img src="{{ user_profile.foto_url }}" alt="{{ user.get_full_name }}" class="w-full h-full object-cover rounded-full">
+                {% else %}
+                  <span class="text-4xl text-indigo-500 dark:text-indigo-400">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-white">{{ user.first_name }} {{ user.last_name }}</h3>
+            <p class="text-gray-500 dark:text-gray-400">{{ user.username }}</p>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">{{ user.email }}</p>
+            <div class="mt-4 inline-block bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 px-3 py-1 rounded-full text-sm font-medium">
+              {% if profile_type == 'teacher' %}
+              Преподаватель
+              {% elif profile_type == 'student' %}
+              Студент
+              {% elif profile_type == 'admin' %}
+              Администратор
+              {% endif %}
+            </div>
+            {% if profile_type == 'student' and user_profile.group %}
+            <div class="mt-2 text-gray-600 dark:text-gray-400">
+              Группа: {{ user_profile.group }}
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Основная информация -->
+          <div class="md:col-span-2">
+            <div class="neo-card p-6">
+              <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">Основная информация</h3>
+              
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Имя пользователя</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user.username }}</p>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Полное имя</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user.get_full_name }}</p>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user.email }}</p>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Дата регистрации</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user.date_joined|date:"d.m.Y" }}</p>
+                </div>
+                
+                {% if profile_type == 'student' %}
+                <!-- Данные профиля студента -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Группа</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.group|default:"Не указана" }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Дата рождения</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.birth_dt|date:"d.m.Y"|default:"Не указана" }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Год обучения</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.year|default:"Не указан" }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Студенческий билет</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.student_id|default:"Не указан" }}</p>
+                </div>
+                {% elif profile_type == 'teacher' %}
+                <!-- Данные профиля преподавателя -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Кафедра</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.department|default:"Не указана" }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Должность</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.position|default:"Не указана" }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Учёная степень</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.degree|default:"Не указана" }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">ID преподавателя</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.teacher_id|default:"Не указан" }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Дата рождения</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.birth_dt|date:"d.m.Y"|default:"Не указана" }}</p>
+                </div>
+                {% elif profile_type == 'admin' %}
+                <!-- Данные профиля администратора -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Уровень доступа</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.admin_level|default:"Не указан" }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Разрешения</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.permissions|default:"Стандартные" }}</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Дата рождения</label>
+                  <p class="bg-gray-100 dark:bg-gray-800 p-2 rounded">{{ user_profile.birth_dt|date:"d.m.Y"|default:"Не указана" }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="pt-2">
+                  <button class="btn-primary" onclick="document.getElementById('tab-button-settings').click()">
+                    Редактировать профиль
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Содержимое вкладки "Статистика" -->
+      <div class="tab-content p-6" id="stats-tab">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {% if profile_type == 'student' %}
+          <!-- Статистика для студента -->
+          <div class="stat-card">
+            <div class="stat-icon bg-indigo-500">
+              <i class="fas fa-clipboard-check"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_tests }}</div>
+            <div class="stat-label">Всего пройдено тестов</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-green-500">
+              <i class="fas fa-trophy"></i>
+            </div>
+            <div class="stat-value">{{ stats.passed_tests }}</div>
+            <div class="stat-label">Успешно пройдено</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-blue-500">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-value">{{ stats.avg_score }}%</div>
+            <div class="stat-label">Средний балл</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-purple-500">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value" style="font-size: 1.5rem;">{{ stats.avg_time }}</div>
+            <div class="stat-label">Среднее время</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-pink-500">
+              <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="stat-value">{{ stats.passed_tests|default:0|floatformat:0 }}%</div>
+            <div class="stat-label">Процент успешности</div>
+          </div>
+          
+          {% elif profile_type == 'teacher' %}
+          <!-- Статистика для преподавателя -->
+          <div class="stat-card">
+            <div class="stat-icon bg-indigo-500">
+              <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_tests }}</div>
+            <div class="stat-label">Всего создано тестов</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-green-500">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-value">{{ stats.published_tests }}</div>
+            <div class="stat-label">Опубликовано тестов</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-blue-500">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">{{ stats.students_count }}</div>
+            <div class="stat-label">Студентов прошло ваши тесты</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-purple-500">
+              <i class="fas fa-tasks"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_results }}</div>
+            <div class="stat-label">Всего попыток прохождения студентами</div>
+          </div>
+          {% elif profile_type == 'admin' %}
+          <!-- Статистика для администратора -->
+          <div class="stat-card">
+            <div class="stat-icon bg-indigo-500">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <div class="stat-label">Всего пользователей</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-green-500">
+              <i class="fas fa-user-graduate"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_students }}</div>
+            <div class="stat-label">Студентов</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-blue-500">
+              <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_teachers }}</div>
+            <div class="stat-label">Преподавателей</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-purple-500">
+              <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_tests }}</div>
+            <div class="stat-label">Всего тестов</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-pink-500">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_completed_tests }}</div>
+            <div class="stat-label">Завершенных тестов студентами</div>
+          </div>
+          
+          <!-- Разделитель -->
+          <div class="col-span-3 mt-4 mb-2">
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-white">Ваши личные тесты</h3>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-yellow-500">
+              <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-value">{{ stats.admin_tests }}</div>
+            <div class="stat-label">Создано вами тестов</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-teal-500">
+              <i class="fas fa-upload"></i>
+            </div>
+            <div class="stat-value">{{ stats.admin_published_tests }}</div>
+            <div class="stat-label">Опубликовано</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon bg-orange-500">
+              <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="stat-value">{{ stats.admin_test_results }}</div>
+            <div class="stat-label">Попыток прохождения студентами</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if profile_type == 'student' %}
+      <!-- Содержимое вкладки "История тестов" для студента -->
+      <div class="tab-content p-6" id="tests-tab">
+        <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">История пройденных тестов</h3>
+        
+        {% if test_results %}
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead>
+              <tr>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Тест</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Дата</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Результат</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Попытка</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Действия</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+              {% for result in test_results %}
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">{{ result.test.title }}</div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">{{ result.test.description|truncatechars:50 }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  {{ result.completed_at|date:"d.m.Y H:i" }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                    {% if result.status == 'passed' %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                    {% else %}bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200{% endif %}">
+                    {{ result.percentage|floatformat:1 }}% ({{ result.status|title }})
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  {{ result.attempt_number }} / {{ result.test.attempts }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <a href="{% url 'for_testing:test_results' test_id=result.test.id %}?attempt={{ result.attempt_number }}" 
+                     class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300">
+                    Подробности
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-gray-500 dark:text-gray-400">Вы еще не проходили ни одного теста.</p>
+        {% endif %}
+      </div>
+      {% elif profile_type == 'teacher' %}
+      <!-- Содержимое вкладки "Созданные тесты" для преподавателя -->
+      <div class="tab-content p-6" id="created-tests-tab">
+        <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">Созданные тесты</h3>
+        
+        {% if created_tests %}
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead>
+              <tr>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Тест</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Дата создания</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Статус</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Вопросов</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Действия</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+              {% for test in created_tests %}
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">{{ test.title }}</div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">{{ test.description|truncatechars:50 }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  {{ test.created_at|date:"d.m.Y H:i" }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                    {% if test.status == 'published' %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                    {% else %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200{% endif %}">
+                    {{ test.get_status_display }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  {{ test.total_questions }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <a href="{% url 'for_testing:test_statistics' test_id=test.id %}" 
+                     class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 mr-3">
+                    Статистика
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-gray-500 dark:text-gray-400">Вы еще не создали ни одного теста.</p>
+        {% endif %}
+      </div>
+      {% elif profile_type == 'admin' %}
+      <!-- Содержимое вкладки "Созданные тесты" для администратора -->
+      <div class="tab-content p-6" id="created-tests-tab">
+        <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">Созданные тесты</h3>
+        
+        {% if created_tests %}
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead>
+              <tr>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Тест</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Дата создания</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Статус</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Вопросов</th>
+                <th class="px-6 py-3 bg-gray-50 dark:bg-gray-800 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Действия</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+              {% for test in created_tests %}
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">{{ test.title }}</div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">{{ test.description|truncatechars:50 }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  {{ test.created_at|date:"d.m.Y H:i" }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                    {% if test.status == 'published' %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                    {% else %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200{% endif %}">
+                    {{ test.get_status_display }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  {{ test.total_questions }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <a href="{% url 'for_testing:test_statistics' test_id=test.id %}" 
+                     class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 mr-3">
+                    Статистика
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-gray-500 dark:text-gray-400">Вы еще не создали ни одного теста.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Содержимое вкладки "Настройки" -->
+      <div class="tab-content p-6" id="settings-tab">
+        <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">Настройки профиля</h3>
+        
+        <form method="post" action="{% url 'for_testing:profile' %}">
+          {% csrf_token %}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Основная информация -->
+            <div class="neo-card p-6">
+              <h4 class="text-lg font-medium text-gray-800 dark:text-white mb-4">Основная информация</h4>
+              
+              <div class="space-y-4">
+                <div>
+                  <label for="first_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Имя</label>
+                  <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}" class="form-control">
+                </div>
+                
+                <div>
+                  <label for="last_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Фамилия</label>
+                  <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}" class="form-control">
+                </div>
+                
+                <div>
+                  <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                  <input type="email" id="email" name="email" value="{{ user.email }}" class="form-control">
+                </div>
+                
+                <div>
+                  <label for="foto_url" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">URL фото</label>
+                  <input type="url" id="foto_url" name="foto_url" value="{{ user_profile.foto_url }}" class="form-control" placeholder="https://example.com/photo.jpg">
+                </div>
+                
+                <div>
+                  <label for="birth_dt" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Дата рождения</label>
+                  <input type="date" id="birth_dt" name="birth_dt" value="{{ user_profile.birth_dt|date:'Y-m-d' }}" class="form-control">
+                </div>
+                
+                {% if profile_type == 'student' %}
+                <!-- Поля для студента -->
+                <div>
+                  <label for="group" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Группа</label>
+                  <select id="group" name="group" class="form-control">
+                    <option value="">-- Выберите группу --</option>
+                    {% for group in groups %}
+                    <option value="{{ group.id }}" {% if user_profile.group.id == group.id %}selected{% endif %}>{{ group.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                
+                <div>
+                  <label for="year" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Год обучения</label>
+                  <input type="number" id="year" name="year" value="{{ user_profile.year }}" class="form-control" min="1" max="6">
+                </div>
+                
+                <div>
+                  <label for="student_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Студенческий билет</label>
+                  <input type="text" id="student_id" name="student_id" value="{{ user_profile.student_id }}" class="form-control">
+                </div>
+                
+                {% elif profile_type == 'teacher' %}
+                <!-- Поля для преподавателя -->
+                <div>
+                  <label for="department" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Кафедра</label>
+                  <input type="text" id="department" name="department" value="{{ user_profile.department }}" class="form-control">
+                </div>
+                
+                <div>
+                  <label for="position" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Должность</label>
+                  <input type="text" id="position" name="position" value="{{ user_profile.position }}" class="form-control">
+                </div>
+                
+                <div>
+                  <label for="degree" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Учёная степень</label>
+                  <input type="text" id="degree" name="degree" value="{{ user_profile.degree }}" class="form-control">
+                </div>
+                
+                <div>
+                  <label for="teacher_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">ID преподавателя</label>
+                  <input type="text" id="teacher_id" name="teacher_id" value="{{ user_profile.teacher_id }}" class="form-control">
+                </div>
+                
+                {% elif profile_type == 'admin' %}
+                <!-- Поля для администратора -->
+                <div>
+                  <label for="admin_level" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Уровень доступа</label>
+                  <input type="text" id="admin_level" name="admin_level" value="{{ user_profile.admin_level }}" class="form-control">
+                </div>
+                
+                <div>
+                  <label for="permissions" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Разрешения</label>
+                  <input type="text" id="permissions" name="permissions" value="{{ user_profile.permissions }}" class="form-control">
+                </div>
+                
+                <div>
+                  <label for="admin_notes" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Заметки</label>
+                  <textarea id="admin_notes" name="admin_notes" rows="3" class="form-control">{{ user_profile.admin_notes }}</textarea>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            
+            <!-- Смена пароля -->
+            <div class="neo-card p-6">
+              <h4 class="text-lg font-medium text-gray-800 dark:text-white mb-4">Смена пароля</h4>
+              
+              <div class="space-y-4">
+                <div>
+                  <label for="new_password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Новый пароль</label>
+                  <input type="password" id="new_password" name="new_password" class="form-control" placeholder="Оставьте пустым, чтобы не менять">
+                </div>
+                
+                <div>
+                  <label for="confirm_password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Подтверждение пароля</label>
+                  <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Подтвердите новый пароль">
+                </div>
+                
+                <div class="text-sm text-gray-500 dark:text-gray-400">
+                  <p>Пароль должен содержать минимум 8 символов и включать буквы и цифры.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-6 flex justify-end">
+            <button type="submit" class="btn-primary">Сохранить изменения</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Обработка вкладок
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const tabName = this.getAttribute('data-tab');
+        
+        // Скрыть все вкладки
+        tabContents.forEach(tab => tab.classList.remove('active'));
+        
+        // Деактивировать все кнопки
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        
+        // Активировать нужную вкладку и кнопку
+        document.getElementById(`${tabName}-tab`).classList.add('active');
+        this.classList.add('active');
+      });
+    });
+    
+    // Обработка выбора вкладки через другие элементы
+    document.getElementById('tab-button-settings').addEventListener('click', function() {
+      tabButtons.forEach(btn => {
+        if (btn.getAttribute('data-tab') === 'settings') {
+          btn.click();
+        }
+      });
+    });
+  });
+</script>
+{% endblock %} 

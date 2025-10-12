@@ -1,0 +1,323 @@
+{% extends base_template %}
+
+{% block title %}Система сообщений{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css">
+<div class="message-system {{ profile_type }}">
+    <!-- Навигационная панель -->
+    <nav class="message-nav">
+        <a href="{% url 'messaging:all_incoming_messages' %}" class="nav-item inbox">
+            <i class="fas fa-inbox"></i>
+            <span>Входящие</span>
+            {% if unread_count > 0 %}
+            <span class="badge">{{ unread_count }}</span>
+            {% endif %}
+        </a>
+        <a href="{% url 'messaging:common_messages' %}" class="nav-item archive">
+            <i class="fas fa-archive"></i>
+            <span>Общие сообщения</span>
+        </a>
+        <a href="{% url 'messaging:sent_messages' %}" class="nav-item sent">
+            <i class="fas fa-paper-plane"></i>
+            <span>Отправленные</span>
+        </a>
+        <a href="{% url 'messaging:all_messages' %}" class="nav-item archive">
+            <i class="fas fa-archive"></i>
+            <span>Архив</span>
+        </a>
+        <a href="{% url 'messaging:compose' %}" class="nav-item compose">
+            <i class="fas fa-edit"></i>
+            <span>Написать</span>
+        </a>
+    </nav>
+
+    <!-- Здесь будет подставляться конкретное содержимое -->
+    <div class="main-content">
+        {% block main_content %}{% endblock %}
+    </div>
+</div>
+
+<style>
+    /* Базовые стили */
+    .message-system {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 1.5rem;
+        min-height: 70vh;
+    }
+
+    .message-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .nav-item i {
+        margin-right: 12px;
+        width: 20px;
+        text-align: center;
+    }
+
+    .badge {
+        margin-left: auto;
+        border-radius: 10px;
+        padding: 2px 8px;
+        font-size: 0.75rem;
+    }
+
+    /* Стили для студента */
+    .message-system.student {
+        background-color: #1A1C23;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .message-system.student .nav-item {
+        color: #95A5A6;
+        transition: all 0.3s;
+        font-size: 16px;
+    }
+
+    .message-system.student .nav-item:hover,
+    .message-system.student .nav-item.active {
+        color: #3498DB;
+        background: rgba(52, 152, 219, 0.1);
+        transform: translateX(3px);
+    }
+
+    .message-system.student .nav-item.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(to bottom, #3498DB, #2980B9);
+        border-radius: 0 4px 4px 0;
+    }
+
+    .message-system.student .compose {
+        background: rgba(52, 152, 219, 0.15);
+        color: #3498DB;
+        font-weight: 600;
+    }
+
+    .message-system.student .compose:hover {
+        background: rgba(52, 152, 219, 0.2);
+    }
+
+    .message-system.student .badge {
+        background: #3498DB;
+        color: #1A1C23;
+    }
+
+    /* Стили для преподавателя */
+    .message-system.teacher {
+        background: #1A1C23;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .message-system.teacher .nav-item {
+        color: #95A5A6;
+        transition: all 0.3s;
+        font-size: 16px;
+    }
+
+    .message-system.teacher .nav-item:hover,
+    .message-system.teacher .nav-item.active {
+        color: #2ECC71;
+        background: rgba(46, 204, 113, 0.1);
+        transform: translateX(3px);
+    }
+
+    .message-system.teacher .nav-item.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(to bottom, #2ECC71, #27AE60);
+        border-radius: 0 4px 4px 0;
+    }
+
+    .message-system.teacher .compose {
+        background: rgba(46, 204, 113, 0.15);
+        color: #2ECC71;
+        font-weight: 600;
+    }
+
+    .message-system.teacher .compose:hover {
+        background: rgba(46, 204, 113, 0.2);
+    }
+
+    .message-system.teacher .badge {
+        background: #2ECC71;
+        color: #1A1C23;
+    }
+
+    /* Стили для администратора */
+    .message-system.admin {
+        background: #1A1C23;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .message-system.admin .nav-item {
+        color: #95A5A6;
+        transition: all 0.3s;
+        font-size: 16px;
+    }
+
+    .message-system.admin .nav-item:hover,
+    .message-system.admin .nav-item.active {
+        color: #F39C12;
+        background: rgba(243, 156, 18, 0.1);
+        transform: translateX(3px);
+    }
+
+    .message-system.admin .nav-item.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(to bottom, #F39C12, #E67E22);
+        border-radius: 0 4px 4px 0;
+    }
+
+    .message-system.admin .compose {
+        background: rgba(243, 156, 18, 0.15);
+        color: #F39C12;
+        font-weight: 600;
+    }
+
+    .message-system.admin .compose:hover {
+        background: rgba(243, 156, 18, 0.2);
+    }
+
+    .message-system.admin .badge {
+        background: #F39C12;
+        color: #1A1C23;
+    }
+    
+    /* Общие стили для карточек и элементов сообщений с анимацией */
+    .message-item {
+        transition: all 0.3s ease;
+    }
+    
+    .message-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .message-card {
+        transition: all 0.3s ease;
+    }
+    
+    .message-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+    
+    /* Общие стили для работы с длинным текстом */
+    .message-content, .message-preview, .message-excerpt {
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+        word-break: break-word;
+        hyphens: auto;
+        max-width: 100%;
+        overflow: hidden;
+    }
+</style>
+
+<!-- Подключение jQuery и JavaScript для обработки событий -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Отмена всех предыдущих обработчиков кликов для предотвращения дублирования
+        $(document).off('click', '.nav-item');
+        $(document).off('click', '.message-card');
+        $(document).off('click', '.message-item');
+        
+        // Обработка навигационных ссылок
+        $(document).on('click', '.nav-item', function(e) {
+            e.preventDefault();
+            var href = $(this).attr('href');
+            if (href) {
+                window.location.href = href;
+            }
+        });
+        
+        // Обработка карточек сообщений
+        $(document).on('click', '.message-card', function(e) {
+            // Игнорируем клик по ссылке "Подробнее" или другим интерактивным элементам
+            if ($(e.target).is('a, button, .view-details')) {
+                return;
+            }
+            
+            var url = $(this).data('url');
+            if (url) {
+                // Добавляем эффект нажатия
+                $(this).css({
+                    'transform': 'scale(0.98)',
+                    'transition': 'transform 0.15s ease'
+                });
+                
+                // Через небольшой таймаут переходим по ссылке
+                setTimeout(function() {
+                    window.location.href = url;
+                }, 150);
+            }
+        });
+        
+        // Обработка элементов входящих сообщений
+        $(document).on('click', '.message-item', function(e) {
+            // Игнорируем клик по ссылке или другим интерактивным элементам
+            if ($(e.target).is('a, button')) {
+                return;
+            }
+            
+            var url = $(this).data('url');
+            if (url) {
+                // Добавляем эффект нажатия
+                $(this).css({
+                    'transform': 'translateX(5px) scale(0.98)',
+                    'transition': 'transform 0.15s ease'
+                });
+                
+                // Через небольшой таймаут переходим по ссылке
+                setTimeout(function() {
+                    window.location.href = url;
+                }, 150);
+            }
+        });
+        
+        // Добавляем класс active для текущего раздела
+        var currentPath = window.location.pathname;
+        $('.nav-item').each(function() {
+            var linkPath = $(this).attr('href');
+            if (linkPath && currentPath.indexOf(linkPath) !== -1) {
+                $(this).addClass('active');
+            }
+        });
+    });
+</script>
+{% endblock %}

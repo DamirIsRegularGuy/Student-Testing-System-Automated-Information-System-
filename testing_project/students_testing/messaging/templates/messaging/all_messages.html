@@ -1,0 +1,266 @@
+{% extends 'messaging/layout.html' %}
+
+{% block title %}Все сообщения{% endblock %}
+
+{% block main_content %}
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css">
+<div class="all-messages {{ profile_type }}">
+    <div class="messages-container">
+        <div class="messages-header">
+            <h1><i class="fas fa-envelope"></i> Все сообщения</h1>
+        </div>
+
+        <!-- Список сообщений -->
+        <div class="messages-list">
+            {% for message in all_messages %}
+            <div class="message-card {% if not message.is_read %}unread{% endif %}" 
+                 data-url="{% url 'messaging:message_detail' message.pk %}"
+                 data-pk="{{ message.pk }}">
+                <div class="message-meta">
+                    <span class="sender"><i class="fas fa-user"></i> От: {{ message.sender_id.username }}</span>
+                    <span class="date"><i class="far fa-clock"></i> {{ message.time_mess|date:"d.m.Y H:i" }}</span>
+                </div>
+                <div class="message-title"><i class="fas fa-tag"></i> {{ message.subject }}</div>
+                <div class="message-excerpt">{{ message.body|truncatewords:25 }}</div>
+            </div>
+            {% empty %}
+            <div class="empty-messages">
+                <p><i class="far fa-envelope-open"></i> Нет сообщений</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Базовые стили */
+    .inbox-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 0 20px;
+        font-family: 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .inbox-header {
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .inbox-header h1 {
+        font-size: 28px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+    
+    .inbox-list {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .message-item {
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .message-item.unread {
+        border-left: 4px solid;
+    }
+    
+    .message-item:hover {
+        transform: translateX(5px);
+    }
+    
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+    
+    .sender, .date {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .message-subject {
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .message-preview {
+        font-size: 0.9em;
+        line-height: 1.5;
+        margin-top: 8px;
+        padding: 10px;
+        border-radius: 5px;
+    }
+    
+    .no-messages {
+        text-align: center;
+        padding: 40px 20px;
+        font-style: italic;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    /* Стили для студента */
+    .student .inbox-header h1 {
+        color: #3498DB;
+    }
+    
+    .student .inbox-list {
+        background-color: #212830;
+    }
+    
+    .student .message-item {
+        background-color: #212830;
+        border-bottom-color: rgba(52, 152, 219, 0.1);
+    }
+    
+    .student .message-item.unread {
+        background-color: rgba(52, 152, 219, 0.08);
+        border-left-color: #3498DB;
+    }
+    
+    .student .message-item:hover {
+        background-color: rgba(52, 152, 219, 0.12);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .student .message-subject {
+        color: #3498DB;
+    }
+    
+    .student .message-preview {
+        color: #fff;
+        background: #1E2429;
+    }
+    
+    .student .sender {
+        color: #3498DB;
+    }
+    
+    .student .date {
+        color: #95A5A6;
+    }
+    
+    .student .no-messages {
+        color: #95A5A6;
+    }
+    
+    .student .no-messages i {
+        color: #3498DB;
+    }
+    
+    /* Стили для преподавателя */
+    .teacher .inbox-header h1 {
+        color: #2ECC71;
+    }
+    
+    .teacher .inbox-list {
+        background-color: #212830;
+    }
+    
+    .teacher .message-item {
+        background-color: #212830;
+        border-bottom-color: rgba(46, 204, 113, 0.1);
+    }
+    
+    .teacher .message-item.unread {
+        background-color: rgba(46, 204, 113, 0.08);
+        border-left-color: #2ECC71;
+    }
+    
+    .teacher .message-item:hover {
+        background-color: rgba(46, 204, 113, 0.12);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .teacher .message-subject {
+        color: #2ECC71;
+    }
+    
+    .teacher .message-preview {
+        color: #fff;
+        background: #1E2429;
+    }
+    
+    .teacher .sender {
+        color: #2ECC71;
+    }
+    
+    .teacher .date {
+        color: #95A5A6;
+    }
+    
+    .teacher .no-messages {
+        color: #95A5A6;
+    }
+    
+    .teacher .no-messages i {
+        color: #2ECC71;
+    }
+    
+    /* Стили для администратора */
+    .admin .inbox-header h1 {
+        color: #F39C12;
+    }
+    
+    .admin .inbox-list {
+        background-color: #212830;
+    }
+    
+    .admin .message-item {
+        background-color: #212830;
+        border-bottom-color: rgba(243, 156, 18, 0.1);
+    }
+    
+    .admin .message-item.unread {
+        background-color: rgba(243, 156, 18, 0.08);
+        border-left-color: #F39C12;
+    }
+    
+    .admin .message-item:hover {
+        background-color: rgba(243, 156, 18, 0.12);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .admin .message-subject {
+        color: #F39C12;
+    }
+    
+    .admin .message-preview {
+        color: #fff;
+        background: #1E2429;
+    }
+    
+    .admin .sender {
+        color: #F39C12;
+    }
+    
+    .admin .date {
+        color: #95A5A6;
+    }
+    
+    .admin .no-messages {
+        color: #95A5A6;
+    }
+    
+    .admin .no-messages i {
+        color: #F39C12;
+    }
+</style>
+
+{% endblock %}

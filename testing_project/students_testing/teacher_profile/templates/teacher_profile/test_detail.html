@@ -1,0 +1,750 @@
+{% extends 'teacher_profile/base_teacher_profile.html' %}
+{% load add_template_filters %}
+
+{% block title %}{{ test.title }} | Детали теста{% endblock %}
+
+{% block content %}
+<div class="test-detail-container">
+    <div class="breadcrumbs">
+        <a href="{% url 'teacher_profile:test_archive' %}"><i class="fa-solid fa-arrow-left"></i> Назад к архиву</a>
+    </div>
+
+    <div class="card test-header">
+        <div class="test-header-content">
+            <h2>{{ test.title }}</h2>
+            <div class="test-meta">
+                <span class="status-badge status-{{ test.status }}">{{ test.get_status_display }}</span>
+                <span class="meta-item"><i class="fa-solid fa-calendar"></i> Создан: {{ test.created_at|date:"d.m.Y" }}</span>
+                <span class="meta-item"><i class="fa-solid fa-clock"></i> Длительность: {% if test.time_limit %}{{ test.time_limit }} мин.{% else %}Без ограничений{% endif %}</span>
+                <span class="meta-item"><i class="fa-solid fa-question-circle"></i> Вопросов: {{ test.total_questions }}</span>
+            </div>
+
+            <div class="test-actions">
+                {% if test.status == 'draft' or test.status == 'archived' %}
+                    <button class="btn btn-success status-toggle" data-test-id="{{ test.id }}" data-status="published">
+                        <i class="fa-solid fa-check-circle"></i> Опубликовать
+                    </button>
+                {% endif %}
+                
+                {% if test.status == 'draft' or test.status == 'published' %}
+                    <button class="btn btn-danger status-toggle" data-test-id="{{ test.id }}" data-status="archived">
+                        <i class="fa-solid fa-archive"></i> Архивировать
+                    </button>
+                {% endif %}
+                
+                <a href="{% url 'for_testing:edit_test' test.id %}" class="btn btn-primary">
+                    <i class="fa-solid fa-edit"></i> Редактировать
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-content-grid">
+        <!-- Left column - Test Info -->
+        <div class="test-info-column">
+            <div class="card">
+                <h3><i class="fa-solid fa-info-circle"></i> Информация</h3>
+                <p class="test-description">
+                    {% if test.description %}
+                        {{ test.description }}
+                    {% else %}
+                        <em>Описание отсутствует</em>
+                    {% endif %}
+                </p>
+                
+                <div class="test-info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Сложность</div>
+                        <div class="info-value">{{ test.get_difficulty_display }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Попыток</div>
+                        <div class="info-value">{{ test.attempts }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Вариант</div>
+                        <div class="info-value">{% if test.variant %}{{ test.variant }}{% else %}-{% endif %}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Дедлайн</div>
+                        <div class="info-value">{% if test.deadline %}{{ test.deadline|date:"d.m.Y H:i" }}{% else %}Не установлен{% endif %}</div>
+                    </div>
+                </div>
+                
+                <div class="group-assignment">
+                    <h4><i class="fa-solid fa-users"></i> Назначение группе</h4>
+                    {% if assigned_group %}
+                        <div class="assigned-group">
+                            <div class="group-name">{{ assigned_group.name }}</div>
+                            <div class="group-details">Факультет: {{ assigned_group.faculty }}, Курс: {{ assigned_group.course }}</div>
+                            <div class="students-count">{{ assigned_group.students.count }} студентов</div>
+                        </div>
+                    {% else %}
+                        <p>Тест не назначен ни одной группе</p>
+                    {% endif %}
+                    
+                    <button class="btn btn-sm" id="assignGroupBtn">
+                        {% if assigned_group %}Изменить группу{% else %}Назначить группе{% endif %}
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fa-solid fa-chart-simple"></i> Статистика</h3>
+                
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total_attempts }}</div>
+                        <div class="stat-label">Всего попыток</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ completed_attempts }}</div>
+                        <div class="stat-label">Завершено</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ avg_score|floatformat:1 }}%</div>
+                        <div class="stat-label">Средний балл</div>
+                    </div>
+                </div>
+                
+                <div class="test-detail-action">
+                    <a href="{% url 'for_testing:test_statistics' test.id %}" class="btn btn-full">
+                        <i class="fa-solid fa-chart-line"></i> Подробная статистика
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right column - Questions -->
+        <div class="test-questions-column">
+            <div class="card">
+                <h3><i class="fa-solid fa-list-check"></i> Вопросы теста ({{ questions.count }})</h3>
+                
+                <div class="questions-list">
+                    {% for question in questions %}
+                    <div class="question-item" data-question-id="{{ question.id }}">
+                        <div class="question-header">
+                            <div class="question-number">
+                                <span class="question-type-badge">{{ question.get_type_display }}</span>
+                                Вопрос #{{ forloop.counter }}
+                            </div>
+                            <div class="question-points">{{ question.point }} балл(ов)</div>
+                        </div>
+                        
+                        <div class="question-text">{{ question.question_text }}</div>
+                        
+                        <div class="question-content">
+                            {% if question.type == 'single' or question.type == 'multiple' %}
+                                <div class="question-options">
+                                    {% for key, option in question.options.items %}
+                                        <div class="option-item {% if key in question.correct_answer.correct %}option-correct{% endif %}">
+                                            <span class="option-marker">{% if question.type == 'single' %}○{% else %}□{% endif %}</span>
+                                            {{ option }}
+                                            {% if key in question.correct_answer.correct %}
+                                                <span class="correct-badge"><i class="fa-solid fa-check"></i></span>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% elif question.type == 'boolean' %}
+                                <div class="question-options">
+                                    <div class="option-item {% if question.correct_answer.answer == 'true' %}option-correct{% endif %}">
+                                        <span class="option-marker">○</span> Верно
+                                        {% if question.correct_answer.answer == 'true' %}
+                                            <span class="correct-badge"><i class="fa-solid fa-check"></i></span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="option-item {% if question.correct_answer.answer == 'false' %}option-correct{% endif %}">
+                                        <span class="option-marker">○</span> Неверно
+                                        {% if question.correct_answer.answer == 'false' %}
+                                            <span class="correct-badge"><i class="fa-solid fa-check"></i></span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% elif question.type == 'short' or question.type == 'numeric' %}
+                                <div class="question-answer">
+                                    <div class="answer-label">Правильный ответ:</div>
+                                    <div class="answer-value">{{ question.correct_answer.answer }}</div>
+                                </div>
+                            {% elif question.type == 'long' %}
+                                <div class="question-answer">
+                                    <div class="answer-label">Очтыт оценивается вручную преподавателем</div>
+                                </div>
+                            {% elif question.type == 'matching' %}
+                                <div class="question-matching">
+                                    {% for item in question.options.left %}
+                                        <div class="matching-pair">
+                                            <div class="matching-left">{{ item }}</div>
+                                            <div class="matching-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                                            {% with right_idx=question.correct_answer.pairs|get_item:forloop.counter0 %}
+                                                <div class="matching-right">{{ question.options.right|get_item:right_idx }}</div>
+                                            {% endwith %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if question.explanation %}
+                            <div class="question-explanation">
+                                <div class="explanation-label">Пояснение:</div>
+                                <div class="explanation-text">{{ question.explanation }}</div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for assigning group -->
+<div class="modal" id="assignGroupModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Назначить тест группе</h3>
+            <button class="close-modal"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="assignGroupForm" method="POST" action="{% url 'teacher_profile:assign_test_to_group' test.id %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="group_select">Выберите группу:</label>
+                    <select id="group_select" name="group_id" required>
+                        <option value="">-- Выберите группу --</option>
+                        {% for group in available_groups %}
+                            <option value="{{ group.id }}" {% if assigned_group and assigned_group.id == group.id %}selected{% endif %}>
+                                {{ group.name }} ({{ group.faculty }}, {{ group.course }} курс)
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="submit" class="btn">Назначить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .test-detail-container {
+        max-width: 100%;
+    }
+    
+    .breadcrumbs {
+        margin-bottom: 20px;
+    }
+    
+    .breadcrumbs a {
+        color: #95A5A6;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.2s;
+    }
+    
+    .breadcrumbs a:hover {
+        color: #2ECC71;
+    }
+    
+    .breadcrumbs i {
+        margin-right: 5px;
+    }
+    
+    .test-header {
+        margin-bottom: 20px;
+    }
+    
+    .test-header-content {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .test-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 10px;
+    }
+    
+    .meta-item {
+        color: #95A5A6;
+        display: flex;
+        align-items: center;
+    }
+    
+    .meta-item i {
+        margin-right: 5px;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .status-draft {
+        background: rgba(52, 152, 219, 0.2);
+        color: #3498db;
+    }
+    
+    .status-published {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+    }
+    
+    .status-archived {
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+    }
+    
+    .test-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+    }
+    
+    .btn-success {
+        background: #2ecc71;
+        color: #fff;
+    }
+    
+    .btn-success:hover {
+        background: #27ae60;
+    }
+    
+    .btn-danger {
+        background: #e74c3c;
+        color: #fff;
+    }
+    
+    .btn-danger:hover {
+        background: #c0392b;
+    }
+    
+    .btn-primary {
+        background: #3498db;
+        color: #fff;
+    }
+    
+    .btn-primary:hover {
+        background: #2980b9;
+    }
+    
+    .btn-sm {
+        padding: 5px 10px;
+        font-size: 14px;
+    }
+    
+    .btn-full {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .test-content-grid {
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 20px;
+    }
+    
+    .test-description {
+        margin-bottom: 20px;
+        color: #95A5A6;
+        line-height: 1.6;
+    }
+    
+    .test-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .info-item {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 10px;
+        border-radius: 4px;
+    }
+    
+    .info-label {
+        font-size: 14px;
+        color: #95A5A6;
+        margin-bottom: 5px;
+    }
+    
+    .info-value {
+        font-weight: 600;
+    }
+    
+    .group-assignment {
+        background: rgba(46, 204, 113, 0.05);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+    
+    .group-assignment h4 {
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #2ecc71;
+    }
+    
+    .assigned-group {
+        margin-bottom: 15px;
+    }
+    
+    .group-name {
+        font-weight: 600;
+        font-size: 18px;
+        margin-bottom: 5px;
+    }
+    
+    .group-details {
+        color: #95A5A6;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+    
+    .students-count {
+        font-size: 14px;
+        color: #3498db;
+    }
+    
+    .stat-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .stat-card {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        transition: all 0.3s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        background: rgba(46, 204, 113, 0.08);
+    }
+    
+    .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #2ecc71;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        color: #95A5A6;
+        font-size: 14px;
+    }
+    
+    .test-detail-action {
+        margin-top: 20px;
+    }
+    
+    .questions-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .question-item {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+        padding: 20px;
+    }
+    
+    .question-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .question-number {
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+    
+    .question-type-badge {
+        background: rgba(52, 152, 219, 0.2);
+        color: #3498db;
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        margin-right: 10px;
+    }
+    
+    .question-points {
+        background: rgba(46, 204, 113, 0.1);
+        color: #2ecc71;
+        padding: 3px 10px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .question-text {
+        font-size: 18px;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+    
+    .question-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .option-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 4px;
+    }
+    
+    .option-correct {
+        background: rgba(46, 204, 113, 0.1);
+        border-left: 3px solid #2ecc71;
+    }
+    
+    .option-marker {
+        margin-right: 10px;
+        color: #95A5A6;
+    }
+    
+    .correct-badge {
+        margin-left: auto;
+        color: #2ecc71;
+    }
+    
+    .question-answer {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 4px;
+    }
+    
+    .answer-label {
+        font-size: 14px;
+        color: #95A5A6;
+        margin-bottom: 5px;
+    }
+    
+    .answer-value {
+        font-weight: 600;
+        color: #2ecc71;
+    }
+    
+    .question-matching {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .matching-pair {
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 10px;
+        border-radius: 4px;
+    }
+    
+    .matching-left {
+        flex: 1;
+    }
+    
+    .matching-arrow {
+        margin: 0 15px;
+        color: #3498db;
+    }
+    
+    .matching-right {
+        flex: 1;
+        font-weight: 600;
+        color: #2ecc71;
+    }
+    
+    .question-explanation {
+        margin-top: 15px;
+        background: rgba(52, 152, 219, 0.05);
+        padding: 15px;
+        border-radius: 4px;
+        border-left: 3px solid #3498db;
+    }
+    
+    .explanation-label {
+        font-weight: 600;
+        color: #3498db;
+        margin-bottom: 5px;
+    }
+    
+    .explanation-text {
+        color: #95A5A6;
+        line-height: 1.6;
+    }
+    
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal.show {
+        display: flex;
+    }
+    
+    .modal-content {
+        background: #1E2429;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .modal-body {
+        padding: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #95A5A6;
+    }
+    
+    .form-group select {
+        width: 100%;
+    }
+    
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: #95A5A6;
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Status toggle buttons
+        document.querySelectorAll('.status-toggle').forEach(function(button) {
+            button.addEventListener('click', function() {
+                const testId = this.getAttribute('data-test-id');
+                const newStatus = this.getAttribute('data-status');
+                
+                updateTestStatus(testId, newStatus);
+            });
+        });
+        
+        // Group assignment modal
+        const assignGroupBtn = document.getElementById('assignGroupBtn');
+        assignGroupBtn.addEventListener('click', function() {
+            const modal = document.getElementById('assignGroupModal');
+            modal.classList.add('show');
+        });
+        
+        // Close modal buttons
+        document.querySelectorAll('.close-modal').forEach(function(button) {
+            button.addEventListener('click', function() {
+                hideModal();
+            });
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                hideModal();
+            }
+        });
+        
+        // Function to update test status
+        function updateTestStatus(testId, newStatus) {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            fetch(`/teacher/archive/test/${testId}/update-status/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: `status=${newStatus}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Reload the page to reflect changes
+                    window.location.reload();
+                } else {
+                    alert('Произошла ошибка при обновлении статуса теста');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Произошла ошибка при обновлении статуса теста');
+            });
+        }
+        
+        // Hide modal
+        function hideModal() {
+            document.querySelectorAll('.modal').forEach(function(modal) {
+                modal.classList.remove('show');
+            });
+        }
+    });
+</script>
+
+<!-- Custom template tag for getting item by index from dictionary -->
+{% load add_template_filters %}
+{% endblock %} 

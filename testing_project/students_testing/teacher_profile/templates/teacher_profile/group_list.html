@@ -1,0 +1,145 @@
+{% extends 'teacher_profile/base_teacher_profile.html' %}
+
+{% block title %}Список групп{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2><i class="fa-solid fa-users-class"></i> Список групп</h2>
+        
+        <div class="groups-grid">
+            {% for group in groups %}
+                <div class="group-card" data-group-id="{{ group.id }}">
+                    <div class="group-icon">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <div class="group-content">
+                        <h3>{{ group.name }}</h3>
+                        <div class="group-details">
+                            <div class="group-detail">
+                                <span class="detail-label">Код:</span>
+                                <span class="detail-value">{{ group.code }}</span>
+                            </div>
+                            <div class="group-detail">
+                                <span class="detail-label">Студентов:</span>
+                                <span class="detail-value">{{ group.student_count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-users-slash"></i>
+                    <p>Групп не найдено</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <style>
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .group-card {
+            background: #1E2429;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            display: flex;
+            border-left: 4px solid #2ECC71;
+        }
+        
+        .group-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            background: #212830;
+        }
+        
+        .group-icon {
+            width: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(46, 204, 113, 0.1);
+            color: #2ECC71;
+            font-size: 24px;
+        }
+        
+        .group-content {
+            padding: 20px;
+            flex: 1;
+        }
+        
+        .group-card h3 {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .group-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .group-detail {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        
+        .detail-label {
+            color: #95A5A6;
+        }
+        
+        .detail-value {
+            color: #fff;
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 0;
+            color: #95A5A6;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .empty-state p {
+            font-size: 18px;
+        }
+    </style>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const baseGroupUrl = "{% url 'teacher_profile:group_detail' pk=0 %}".replace('/0/', '/');
+
+            document.querySelectorAll('.group-card').forEach(card => {
+                card.addEventListener('click', (event) => {
+                    if (event.target.tagName === 'A' || 
+                        event.target.tagName === 'BUTTON' || 
+                        event.target.closest('a, button, .no-click')) {
+                        return;
+                    }
+                    const groupId = card.getAttribute('data-group-id');
+                    if (groupId) {
+                        window.location.href = baseGroupUrl + groupId + '/';
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

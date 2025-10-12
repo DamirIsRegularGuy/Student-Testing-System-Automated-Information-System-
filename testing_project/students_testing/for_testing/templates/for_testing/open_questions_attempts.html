@@ -1,0 +1,19 @@
+{% extends 'teacher_profile/base_teacher_profile.html' %}
+{% block content %}
+<div class="card">
+  <h2><i class="fa-solid fa-list-ol"></i> Попытки студента {{ student.get_full_name|default:student.username }} по тесту "{{ test.title }}"</h2>
+  <ul class="recent-tests">
+    {% for attempt in attempts %}
+      <li class="recent-test-item">
+        <div class="test-info">
+          <div class="test-title">Попытка #{{ attempt }}</div>
+        </div>
+        <a href="{% url 'for_testing:open_questions_review' test.id student.id attempt %}" class="btn btn-small">Проверить</a>
+      </li>
+    {% empty %}
+      <li>Нет попыток.</li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'for_testing:open_questions_students' test.id %}" class="btn" style="margin-top:20px;">← Назад к студентам</a>
+</div>
+{% endblock %} 

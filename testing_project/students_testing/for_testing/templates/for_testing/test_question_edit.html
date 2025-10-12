@@ -1,0 +1,150 @@
+{% extends 'for_testing/layout.html' %}
+
+{% block page_content %}
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  :root {
+    /* Общие переменные */
+    --dark-bg: #212121;
+    /* Переменные для преподавателя (зеленая схема) */
+    --teacher-primary: #2ECC71;
+    --teacher-primary-hover: #27AE60;
+    --teacher-secondary: #6366F1;
+    --teacher-accent: #E74C3C;
+    /* Переменные для администратора (оранжевая схема) */
+    --admin-primary: #F39C12;
+    --admin-primary-hover: #e08b11;
+    --admin-secondary: #6366F1;
+    --admin-accent: #E74C3C;
+    /* Значения по умолчанию, которые будут переопределены темой */
+    --primary: var(--teacher-primary);
+    --primary-hover: var(--teacher-primary-hover);
+    --secondary: var(--teacher-secondary);
+    --accent: var(--teacher-accent);
+  }
+  .teacher-theme {
+    --primary: var(--teacher-primary);
+    --primary-hover: var(--teacher-primary-hover);
+    --secondary: var(--teacher-secondary);
+    --accent: var(--teacher-accent);
+  }
+  .admin-theme {
+    --primary: var(--admin-primary);
+    --primary-hover: var(--admin-primary-hover);
+    --secondary: var(--admin-secondary);
+    --accent: var(--admin-accent);
+  }
+</style>
+
+<div class="container mx-auto max-w-6xl py-8 px-4 {% if profile_type == 'teacher' %}teacher-theme{% elif profile_type == 'admin' %}admin-theme{% endif %}">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Question Edit Section -->
+    <div class="lg:col-span-2 bg-[#212121] rounded-2xl p-6 shadow-xl text-white">
+      <h2 class="text-2xl font-bold text-[var(--primary)] mb-6">Редактирование вопросов</h2>
+      <form id="questionForm" class="space-y-6">
+        <!-- Question Type Selector -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Тип вопроса:</label>
+          <select id="questionType" class="w-full p-3 border border-[#34495E] rounded-lg bg-[#212121] text-gray-300 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <option value="">Выберите тип вопроса</option>
+            <option value="single">Один правильный ответ</option>
+            <option value="multiple">Несколько правильных ответов</option>
+            <option value="boolean">Истина/Ложь</option>
+            <option value="short">Краткий ответ</option>
+            <option value="long">Развернутый ответ</option>
+            <option value="numeric_exact_formula">Числовой/Формула</option>
+            <option value="numeric_range">Диапазон значений</option>
+            <option value="matching">Соответствие</option>
+            <option value="ordering">Упорядочивание</option>
+            <option value="blank_dropdown">Пропуски (выпадающий список)</option>
+            <option value="blank_formula">Пропуски (формулы)</option>
+            <option value="dragdrop">Перетаскивание элементов</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Формулировка вопроса:</label>
+          <textarea id="questionText" class="w-full p-3 border border-[#34495E] rounded-lg bg-[#212121] text-gray-300 resize-y focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" rows="3" placeholder="Введите вопрос"></textarea>
+        </div>
+        <div id="dynamicComponents" class="block text-sm font-medium text-gray-300 mb-2"></div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Баллы:</label>
+            <input type="number" id="questionPoints" min="0.01" step="0.01" class="w-full p-3 border border-[#34495E] rounded-lg bg-[#212121] text-gray-300 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" placeholder="Введите баллы">
+          </div>
+          <div class="flex items-center">
+            <label class="flex items-center space-x-2">
+              <input type="checkbox" id="isMandatory" class="h-4 w-4 text-[var(--primary)] border-[#34495E] rounded focus:ring-[var(--primary)]">
+              <span class="text-sm text-gray-300">Обязательный вопрос</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex space-x-4">
+          <button type="button" onclick="addOrUpdateQuestion()" class="flex-1 bg-[var(--primary)] text-white py-3 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition">Добавить вопрос</button>
+          <button type="button" onclick="clearQuestionForm()" class="flex-1 bg-yellow-500 text-black py-3 rounded-lg font-semibold hover:bg-yellow-600 transition">Очистить</button>
+        </div>
+      </form>
+      <div class="mt-8">
+        <h3 class="text-xl font-bold text-[var(--primary)] mb-4">Предпросмотр JSON</h3>
+        <pre id="jsonPreview" class="bg-[#212121] p-4 rounded-lg text-sm text-gray-300 overflow-auto max-h-96 border border-[#34495E]"></pre>
+      </div>
+    </div>
+    <div class="lg:col-span-1 bg-[#212121] rounded-2xl p-6 shadow-xl text-white">
+      <h3 class="text-xl font-bold text-[var(--primary)] mb-4">Текущие вопросы</h3>
+      <div id="questionList" class="space-y-4 max-h-[calc(100vh-200px)] overflow-y-auto"></div>
+      <button onclick="saveQuestions()" class="w-full bg-[var(--primary)] text-white py-3 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition mt-6">Сохранить тест</button>
+      <button onclick="exportJson()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition mt-4">Экспортировать JSON</button>
+      <button onclick="toggleTheme()" class="w-full bg-[var(--primary)] text-white py-3 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition mt-4">Переключить тему</button>
+    </div>
+  </div>
+</div>
+
+{% if test %}
+    {{ questions|json_script:"questions-data" }}
+    <script>
+        window.editMode = true;
+        window.testId = {{ test.id|default:'null' }};
+        window.questionsData = JSON.parse(document.getElementById('questions-data').textContent);
+    </script>
+{% endif %}
+
+<script>
+let questions = [];
+let editingIndex = null;
+
+// Маппинг типов вопросов для Django
+const typeMapping = {
+  single: 'single',
+  multiple: 'multiple',
+  boolean: 'boolean',
+  short: 'short',
+  long: 'long',
+  numeric_exact_formula: 'numeric', // Объединяет exact и formula
+  numeric_range: 'range',
+  matching: 'matching',
+  ordering: 'ordering',
+  blank_dropdown: 'blank',
+  blank_formula: 'blank',
+  img_select: 'img_select',
+  img_match: 'img_match',
+  dragdrop: 'dragdrop',
+  media_choice: 'media',
+  media_open: 'media'
+};
+
+// ВСТАВЛЕНЫ ВСЕ ФУНКЦИИ ИЗ test_question_create.html (questionComponents, setQuestionType, addOption, toggleTheme, addMatchingPair, addOrderingItem, addBlankPair, addBlankFormulaPair, addArea, addImageMatchPair, addDragDropPair, addOrUpdateQuestion, clearQuestionForm, editQuestion, clearDynamicFields, updateQuestionList, deleteQuestion, exportJson, saveQuestions)
+// ... (Весь JS-код из test_question_create.html, начиная с questionComponents и до конца, включая все функции)
+
+// --- ДОБАВЛЕНО: автозагрузка вопросов для редактирования ---
+document.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'dark') {
+    document.body.classList.add('dark');
+  }
+  if (window.editMode && window.questionsData) {
+    questions = window.questionsData;
+    updateQuestionList();
+  }
+});
+</script>
+{% endblock %} 

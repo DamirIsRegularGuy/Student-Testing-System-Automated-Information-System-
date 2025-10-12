@@ -1,0 +1,200 @@
+{% extends 'teacher_profile/base_teacher_profile.html' %}
+
+{% block title %}Просмотр группы{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2><i class="fa-solid fa-users-viewfinder"></i> Информация о группе: {{ group.name }}</h2>
+    
+    <div class="action-bar">
+        <a href="{% url 'teacher_profile:group_list' %}" class="btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+
+    <div class="group-info-card">
+        <div class="group-header">
+            <div class="group-icon-large">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="group-main-info">
+                <h3>{{ group.name }}</h3>
+                <div class="group-code">{{ group.code }}</div>
+            </div>
+        </div>
+        
+        <div class="detail-section">
+            <h4>Общая информация</h4>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Факультет:</label>
+                    <div class="info-field">{{ group.faculty }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Направление:</label>
+                    <div class="info-field">{{ group.direction }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Курс:</label>
+                    <div class="info-field">{{ group.course }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Год набора:</label>
+                    <div class="info-field">{{ group.year_of_admission }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="detail-section">
+            <h4>Управление</h4>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Куратор:</label>
+                    <div class="info-field">{{ group.curator }}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Дата создания:</label>
+                    <div class="info-field">{{ group.created_at|date:'d.m.Y H:i' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'teacher_profile:group_student_list' group.pk %}" class="btn">
+            <i class="fa-solid fa-user-graduate"></i> Список студентов
+        </a>
+    </div>
+</div>
+
+<style>
+    .action-bar {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+    
+    .btn-secondary {
+        background-color: #1E2429;
+        color: #95A5A6;
+        font-weight: 600;
+        border-radius: 5px;
+        padding: 8px 16px;
+        border: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .btn-secondary i {
+        margin-right: 8px;
+    }
+    
+    .btn-secondary:hover {
+        background-color: #2C3E50;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+    
+    .group-info-card {
+        background-color: #1E2429;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+    
+    .group-header {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        background: rgba(46, 204, 113, 0.05);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .group-icon-large {
+        width: 60px;
+        height: 60px;
+        border-radius: 10px;
+        background: rgba(46, 204, 113, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        color: #2ECC71;
+        font-size: 24px;
+    }
+    
+    .group-main-info h3 {
+        font-size: 22px;
+        color: #fff;
+        margin-bottom: 5px;
+    }
+    
+    .group-code {
+        color: #95A5A6;
+        font-size: 14px;
+    }
+    
+    .detail-section {
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .detail-section:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-section h4 {
+        color: #2ECC71;
+        margin-bottom: 15px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group label {
+        color: #95A5A6;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+    
+    .info-field {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 5px;
+        padding: 12px;
+        color: #fff;
+        font-size: 15px;
+    }
+    
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .actions .btn {
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .actions .btn i {
+        margin-right: 8px;
+    }
+</style>
+{% endblock %}

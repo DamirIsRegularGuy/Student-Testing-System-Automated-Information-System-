@@ -1,0 +1,447 @@
+{% extends 'student_profile/base_student_profile.html' %}
+
+{% block title %}Мои результаты{% endblock %}
+
+{% block content %}
+<style>
+    .stats-dashboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: #1E2429;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #3498DB;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        font-size: 14px;
+        color: #95a5a6;
+    }
+    
+    .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    
+    .results-table th, .results-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .results-table th {
+        background-color: #212830;
+        color: #95a5a6;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .results-table tr:hover {
+        background: rgba(52, 152, 219, 0.05);
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-passed {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+    }
+    
+    .status-failed {
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+    }
+    
+    .status-in_progress {
+        background: rgba(52, 152, 219, 0.2);
+        color: #3498db;
+    }
+    
+    .progress-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .progress-bar-bg {
+        flex: 1;
+        background: #222;
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .progress-bar-fill {
+        background: linear-gradient(to right, #3498DB, #9B59B6);
+        height: 8px;
+        border-radius: 4px;
+    }
+
+    /* Предопределенные ширины для прогресс-бара */
+    .width-0 { width: 0%; }
+    .width-10 { width: 10%; }
+    .width-20 { width: 20%; }
+    .width-30 { width: 30%; }
+    .width-40 { width: 40%; }
+    .width-50 { width: 50%; }
+    .width-60 { width: 60%; }
+    .width-70 { width: 70%; }
+    .width-80 { width: 80%; }
+    .width-90 { width: 90%; }
+    .width-100 { width: 100%; }
+    
+    .progress-value {
+        min-width: 40px;
+        font-size: 14px;
+    }
+    
+    .btn-view {
+        display: inline-block;
+        padding: 5px 10px;
+        background: rgba(52, 152, 219, 0.2);
+        color: #3498db;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .btn-view:hover {
+        background: rgba(52, 152, 219, 0.3);
+        transform: translateY(-2px);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 0;
+    }
+    
+    .empty-state i {
+        font-size: 48px;
+        color: #34495e;
+        margin-bottom: 15px;
+    }
+    
+    .chart-container {
+        height: 250px;
+        margin: 20px 0;
+    }
+    
+    .chart-legend {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 15px;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+    
+    .legend-color {
+        width: 15px;
+        height: 15px;
+        border-radius: 4px;
+    }
+    
+    .legend-color.avg {
+        background-color: #3498db;
+    }
+    
+    .legend-color.max {
+        background-color: #9b59b6;
+    }
+    
+    .legend-color.count {
+        background-color: #2ecc71;
+    }
+</style>
+
+<div class="card">
+    <h2><i class="fa-solid fa-chart-simple"></i> Мои результаты тестирования</h2>
+    
+    {% if test_results %}
+    <!-- Статистика -->
+    <div class="stats-dashboard">
+        <div class="stat-card">
+            <div class="stat-value">{{ tests_completed }}</div>
+            <div class="stat-label">Всего тестов</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ tests_passed }}</div>
+            <div class="stat-label">Пройдено успешно</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ tests_failed }}</div>
+            <div class="stat-label">Не пройдено</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ pass_rate }}%</div>
+            <div class="stat-label">Процент успеха</div>
+        </div>
+    </div>
+    
+    <!-- График результатов -->
+    <div class="card">
+        <h3><i class="fa-solid fa-chart-line"></i> Динамика результатов</h3>
+        <div class="chart-container">
+            <canvas id="resultsChart"></canvas>
+        </div>
+        <div class="chart-legend">
+            <div class="legend-item">
+                <div class="legend-color avg"></div>
+                <span>Средний балл</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color max"></div>
+                <span>Максимальный балл</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color count"></div>
+                <span>Количество тестов</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Лучший и худший результаты -->
+    {% if best_result and worst_result %}
+    <div class="stats-dashboard">
+        <div class="stat-card">
+            <div class="stat-label">Лучший результат</div>
+            <div class="stat-value">{{ best_result.percentage|floatformat:1 }}%</div>
+            <div>{{ best_result.test.title }}</div>
+            <div style="font-size: 12px; color: #95a5a6; margin-top: 5px;">{{ best_result.completed_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-label">Худший результат</div>
+            <div class="stat-value">{{ worst_result.percentage|floatformat:1 }}%</div>
+            <div>{{ worst_result.test.title }}</div>
+            <div style="font-size: 12px; color: #95a5a6; margin-top: 5px;">{{ worst_result.completed_at|date:"d.m.Y H:i" }}</div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Таблица результатов -->
+    <h3><i class="fa-solid fa-list-check"></i> Детальные результаты</h3>
+    <div style="overflow-x:auto;">
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Название теста</th>
+                    <th>Дата прохождения</th>
+                    <th>Статус</th>
+                    <th>Попытка</th>
+                    <th>Результат</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in test_results %}
+                <tr>
+                    <td>{{ result.test.title }}</td>
+                    <td>{{ result.completed_at|date:"d.m.Y H:i" }}</td>
+                    <td>
+                        <span class="status-badge status-{{ result.status }}">
+                            {% if result.status == 'passed' %}
+                                Пройден
+                            {% elif result.status == 'failed' %}
+                                Не пройден
+                            {% elif result.status == 'in_progress' %}
+                                В процессе
+                            {% else %}
+                                {{ result.status }}
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>{{ result.attempt_number }}</td>
+                    <td>
+                        <div class="progress-container">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill
+                                {% if result.percentage < 5 %}width-0
+                                {% elif result.percentage < 15 %}width-10
+                                {% elif result.percentage < 25 %}width-20
+                                {% elif result.percentage < 35 %}width-30
+                                {% elif result.percentage < 45 %}width-40
+                                {% elif result.percentage < 55 %}width-50
+                                {% elif result.percentage < 65 %}width-60
+                                {% elif result.percentage < 75 %}width-70
+                                {% elif result.percentage < 85 %}width-80
+                                {% elif result.percentage < 95 %}width-90
+                                {% else %}width-100{% endif %}"></div>
+                            </div>
+                            <span class="progress-value">{{ result.percentage|floatformat:1 }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        <a href="{% url 'for_testing:test_results' result.test.id %}?attempt={{ result.attempt_number }}" class="btn-view">
+                            <i class="fa-solid fa-eye"></i> Подробнее
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-clipboard-check"></i>
+        <p>У вас еще нет пройденных тестов. Перейдите в раздел «Доступные тесты», чтобы начать тестирование.</p>
+        <a href="{% url 'for_testing:select_test' %}" class="btn" style="margin-top: 15px;">
+            <i class="fa-solid fa-clipboard-list"></i> Доступные тесты
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% if monthly_stats %}
+<!-- Hidden elements with data for the chart -->
+<div id="chart-data" style="display: none;" 
+     data-months="{% for stat in monthly_stats %}{{ stat.month }}{% if not forloop.last %},{% endif %}{% endfor %}"
+     data-avg-scores="{% for stat in monthly_stats %}{{ stat.avg }}{% if not forloop.last %},{% endif %}{% endfor %}"
+     data-max-scores="{% for stat in monthly_stats %}{{ stat.max }}{% if not forloop.last %},{% endif %}{% endfor %}"
+     data-counts="{% for stat in monthly_stats %}{{ stat.count }}{% if not forloop.last %},{% endif %}{% endfor %}">
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Получаем данные из атрибутов data-*
+    var chartDataElement = document.getElementById('chart-data');
+    var chartData = {
+        months: chartDataElement.getAttribute('data-months').split(','),
+        avgScores: chartDataElement.getAttribute('data-avg-scores').split(',').map(Number),
+        maxScores: chartDataElement.getAttribute('data-max-scores').split(',').map(Number),
+        counts: chartDataElement.getAttribute('data-counts').split(',').map(Number)
+    };
+    
+    // Находим максимальное количество тестов, чтобы масштабировать
+    var maxCount = Math.max.apply(null, chartData.counts);
+    var maxScaleFactor = maxCount > 0 ? 100 / maxCount : 1;
+    
+    // Создаем график
+    var ctx = document.getElementById('resultsChart').getContext('2d');
+    var chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartData.months,
+            datasets: [
+                {
+                    label: 'Средний балл',
+                    data: chartData.avgScores,
+                    backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                    borderColor: '#3498db',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Максимальный балл',
+                    data: chartData.maxScores,
+                    backgroundColor: 'rgba(155, 89, 182, 0.0)',
+                    borderColor: '#9b59b6',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Количество тестов',
+                    data: chartData.counts.map(function(count) { 
+                        return count * maxScaleFactor;
+                    }),
+                    backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                    borderColor: '#2ecc71',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    tension: 0.1,
+                    fill: false,
+                    yAxisID: 'y'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            var label = context.dataset.label || '';
+                            var value = context.raw;
+                            
+                            if (context.datasetIndex === 2) {
+                                // Для количества тестов, отображаем оригинальное значение
+                                return label + ': ' + chartData.counts[context.dataIndex];
+                            }
+                            
+                            return label + ': ' + value + '%';
+                        }
+                    }
+                },
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        color: '#95A5A6'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: '#95A5A6'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %} 

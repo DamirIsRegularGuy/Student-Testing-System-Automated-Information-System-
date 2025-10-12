@@ -1,0 +1,476 @@
+{% extends 'teacher_profile/base_teacher_profile.html' %}
+
+{% block title %}Архив тестов{% endblock %}
+
+{% block content %}
+<div class="test-archive-container">
+    <div class="card">
+        <h2><i class="fa-solid fa-archive"></i> Архив тестов</h2>
+        <p>Управляйте своими тестами, меняйте их статус и назначайте группам</p>
+
+        <!-- Search and Filter Controls -->
+        <div class="controls-panel">
+            <form method="GET" action="{% url 'teacher_profile:test_archive' %}" class="search-filter-form">
+                <div class="search-box">
+                    <input type="text" name="search" placeholder="Поиск по названию теста" value="{{ request.GET.search|default:'' }}">
+                    <button type="submit" class="btn-icon"><i class="fa-solid fa-search"></i></button>
+                </div>
+                
+                <div class="filter-box">
+                    <select name="status" onchange="this.form.submit()">
+                        <option value="">Все статусы</option>
+                        {% for key, label in status_choices %}
+                            <option value="{{ key }}" {% if request.GET.status == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tests List -->
+        <div class="tests-list">
+            {% if tests %}
+                <table class="data-table tests-table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Статус</th>
+                            <th>Назначенная группа</th>
+                            <th>Создан</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for test in tests %}
+                        <tr data-test-id="{{ test.id }}">
+                            <td class="test-title">{{ test.title }}</td>
+                            <td>
+                                <span class="status-badge status-{{ test.status }}">
+                                    {{ test.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if test.group %}
+                                    {{ test.group.name }}
+                                {% else %}
+                                    <span class="text-muted">Не назначен</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ test.created_at|date:"d.m.Y" }}</td>
+                            <td class="actions">
+                                <a href="{% url 'teacher_profile:test_detail' test.id %}" class="btn-icon" title="Просмотр теста">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                
+                                {% if test.status == 'draft' or test.status == 'archived' %}
+                                <button class="btn-icon status-toggle" 
+                                        data-test-id="{{ test.id }}" 
+                                        data-action="publish" 
+                                        title="Опубликовать тест">
+                                    <i class="fa-solid fa-check-circle"></i>
+                                </button>
+                                {% endif %}
+                                
+                                {% if test.status == 'draft' or test.status == 'published' %}
+                                <button class="btn-icon status-toggle" 
+                                        data-test-id="{{ test.id }}" 
+                                        data-action="archive" 
+                                        title="Архивировать тест">
+                                    <i class="fa-solid fa-archive"></i>
+                                </button>
+                                {% endif %}
+                                
+                                <div class="dropdown">
+                                    <button class="btn-icon dropdown-toggle" title="Еще действия">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu">
+                                        <a href="{% url 'for_testing:edit_test' test.id %}" class="dropdown-item">
+                                            <i class="fa-solid fa-edit"></i> Редактировать
+                                        </a>
+                                        <button class="dropdown-item assign-group-btn" data-test-id="{{ test.id }}">
+                                            <i class="fa-solid fa-user-group"></i> Назначить группе
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-clipboard-list empty-icon"></i>
+                    <h3>Тесты не найдены</h3>
+                    <p>У вас пока нет созданных тестов или ни один тест не соответствует критериям поиска</p>
+                    <a href="{% url 'for_testing:test_create' %}" class="btn">Создать новый тест</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal for assigning a test to a group -->
+<div class="modal" id="assignGroupModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Назначить тест группе</h3>
+            <button class="close-modal"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="assignGroupForm" method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="group_select">Выберите группу:</label>
+                    <select id="group_select" name="group_id" required>
+                        <option value="">-- Выберите группу --</option>
+                        {% for group in groups %}
+                            <option value="{{ group.id }}">{{ group.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="submit" class="btn">Назначить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .test-archive-container {
+        max-width: 100%;
+    }
+    
+    .controls-panel {
+        display: flex;
+        margin-bottom: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 8px;
+    }
+    
+    .search-filter-form {
+        display: flex;
+        width: 100%;
+        gap: 15px;
+    }
+    
+    .search-box {
+        flex: 1;
+        position: relative;
+    }
+    
+    .search-box input {
+        width: 100%;
+        padding-right: 35px;
+    }
+    
+    .search-box .btn-icon {
+        position: absolute;
+        right: 5px;
+        top: 5px;
+        background: none;
+        border: none;
+        color: #95A5A6;
+    }
+    
+    .filter-box select {
+        width: 200px;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .data-table th, .data-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .data-table th {
+        background: rgba(0, 0, 0, 0.1);
+        font-weight: 600;
+        color: #95A5A6;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+    
+    .data-table tr:hover {
+        background: rgba(46, 204, 113, 0.05);
+    }
+    
+    .test-title {
+        font-weight: 600;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-draft {
+        background: rgba(52, 152, 219, 0.2);
+        color: #3498db;
+    }
+    
+    .status-published {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+    }
+    
+    .status-archived {
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+    }
+    
+    .actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-icon {
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        border-radius: 4px;
+        color: #95A5A6;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-icon:hover {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+        transform: translateY(-2px);
+    }
+    
+    .dropdown {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .dropdown-menu {
+        position: absolute;
+        right: 0;
+        top: 100%;
+        background: #1E2429;
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        min-width: 180px;
+        display: none;
+        z-index: 10;
+    }
+    
+    .dropdown-menu.show {
+        display: block;
+    }
+    
+    .dropdown-item {
+        display: block;
+        padding: 10px 15px;
+        color: #95A5A6;
+        text-decoration: none;
+        transition: all 0.2s;
+        cursor: pointer;
+        background: none;
+        border: none;
+        width: 100%;
+        text-align: left;
+    }
+    
+    .dropdown-item:hover {
+        background: rgba(46, 204, 113, 0.1);
+        color: #2ecc71;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 0;
+    }
+    
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+        color: rgba(255, 255, 255, 0.2);
+    }
+    
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal.show {
+        display: flex;
+    }
+    
+    .modal-content {
+        background: #1E2429;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .modal-body {
+        padding: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #95A5A6;
+    }
+    
+    .form-group select {
+        width: 100%;
+    }
+    
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: #95A5A6;
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle dropdowns
+        document.querySelectorAll('.dropdown-toggle').forEach(function(button) {
+            button.addEventListener('click', function() {
+                this.nextElementSibling.classList.toggle('show');
+            });
+        });
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.matches('.dropdown-toggle')) {
+                document.querySelectorAll('.dropdown-menu.show').forEach(function(dropdown) {
+                    if (!dropdown.parentElement.contains(event.target)) {
+                        dropdown.classList.remove('show');
+                    }
+                });
+            }
+        });
+        
+        // Handle status toggle buttons
+        document.querySelectorAll('.status-toggle').forEach(function(button) {
+            button.addEventListener('click', function() {
+                const testId = this.getAttribute('data-test-id');
+                const action = this.getAttribute('data-action');
+                const newStatus = action === 'publish' ? 'published' : 'archived';
+                
+                updateTestStatus(testId, newStatus);
+            });
+        });
+        
+        // Handle assign group buttons
+        document.querySelectorAll('.assign-group-btn').forEach(function(button) {
+            button.addEventListener('click', function() {
+                const testId = this.getAttribute('data-test-id');
+                showAssignGroupModal(testId);
+            });
+        });
+        
+        // Modal controls
+        document.querySelectorAll('.close-modal').forEach(function(button) {
+            button.addEventListener('click', function() {
+                hideModal();
+            });
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                hideModal();
+            }
+        });
+        
+        // Function to update test status
+        function updateTestStatus(testId, newStatus) {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            fetch(`/teacher/archive/test/${testId}/update-status/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: `status=${newStatus}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Reload the page to reflect changes
+                    window.location.reload();
+                } else {
+                    alert('Произошла ошибка при обновлении статуса теста');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Произошла ошибка при обновлении статуса теста');
+            });
+        }
+        
+        // Show assign group modal
+        function showAssignGroupModal(testId) {
+            const modal = document.getElementById('assignGroupModal');
+            const form = document.getElementById('assignGroupForm');
+            
+            // Set the form action
+            form.action = `/teacher/archive/test/${testId}/assign-group/`;
+            
+            // Show the modal
+            modal.classList.add('show');
+        }
+        
+        // Hide modal
+        function hideModal() {
+            document.querySelectorAll('.modal').forEach(function(modal) {
+                modal.classList.remove('show');
+            });
+        }
+    });
+</script>
+{% endblock %} 

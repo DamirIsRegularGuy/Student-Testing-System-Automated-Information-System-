@@ -1,0 +1,284 @@
+{% extends 'main_app/base_admin_profile.html' %}
+
+{% block title %}Добавление пользователя{% endblock %}
+
+{% block content %}
+<a href="{% url 'user_list' %}" class="add-user-btn">← Назад к пользователям</a><br>
+    <div class="form-container">
+        <h2>Добавление нового пользователя</h2>
+        <form method="POST" action="">
+            {% csrf_token %}
+            
+            {{ form.non_field_errors }}
+            
+            <!-- Основные поля пользователя -->
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Имя пользователя:</label>
+                {{ form.username }}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.first_name.id_for_label }}">Имя:</label>
+                {{ form.first_name }}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.last_name.id_for_label }}">Фамилия:</label>
+                {{ form.last_name }}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Email:</label>
+                {{ form.email }}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">Пароль:</label>
+                {{ form.password }}
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    {{ form.is_active }} Активный статус
+                </label>
+                <small class="form-text">Отметьте, если аккаунт активен</small>
+            </div>
+    
+
+            <!-- Выбор типа пользователя -->
+            <div class="form-group">
+                <label for="{{ form.user_type.id_for_label }}">Тип пользователя:</label>
+                {{ form.user_type }}
+            </div>
+
+            <!-- Поля для администратора -->
+            <div id="admin_fields" class="profile-specific">
+                <div class="form-group">
+                    <label for="{{ form.admin_level.id_for_label }}">Уровень доступа:</label>
+                    {{ form.admin_level }}
+                    <small class="form-text">Выберите уровень прав (Superadmin, Admin, Moderator)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.permissions.id_for_label }}">Права доступа (JSON):</label>
+                    <textarea name="permissions" id="id_permissions" class="form-control" rows="3">{{ form.permissions.value|default:"{}" }}</textarea>
+                    <small class="form-text">Введите JSON-структуру специальных прав. Пример: {"can_edit": true, "can_delete": false}</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.notes.id_for_label }}">Примечания:</label>
+                    <textarea name="notes" id="id_notes" class="form-control" rows="2">{{ form.notes.value|default:"" }}</textarea>
+                    <small class="form-text">Дополнительная информация об администраторе</small>
+                </div>
+            </div>
+
+            <!-- Поля для преподавателя -->
+            <div id="teacher_fields" class="profile-specific">
+                <div class="form-group">
+                    <label for="{{ form.teacher_id.id_for_label }}">ID преподавателя:</label>
+                    {{ form.teacher_id }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.department.id_for_label }}">Кафедра:</label>
+                    {{ form.department }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.position.id_for_label }}">Должность:</label>
+                    {{ form.position }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.degree.id_for_label }}">Учёная степень:</label>
+                    {{ form.degree }}
+                </div>
+                            <!-- Общие поля -->
+                <div class="form-group">
+                    <label for="{{ form.birth_dt.id_for_label }}">Дата рождения:</label>
+                    {{ form.birth_dt }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.foto_url.id_for_label }}">URL фото:</label>
+                    {{ form.foto_url }}
+                </div>
+            </div>
+
+            <!-- Поля для студента -->
+            <div id="student_fields" class="profile-specific">
+                <div class="form-group">
+                    <label for="{{ form.student_id.id_for_label }}">ID студента:</label>
+                    {{ form.student_id }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.group.id_for_label }}">Группа:</label>
+                    {{ form.group }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.year.id_for_label }}">Год обучения:</label>
+                    {{ form.year }}
+                </div>
+                <!-- Общие поля -->
+                <div class="form-group">
+                    <label for="{{ form.birth_dt.id_for_label }}">Дата рождения:</label>
+                    {{ form.birth_dt }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.foto_url.id_for_label }}">URL фото:</label>
+                    {{ form.foto_url }}
+                </div>
+            </div>
+
+            <button type="submit">Создать пользователя</button>
+        </form>
+    </div>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #181818;
+        }
+    
+        .form-container {
+            max-width: 800px;
+            margin: 30px auto;
+            background-color: #1f1f1f;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.4);
+            color: #ecf0f1;
+        }
+    
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #f1c40f;
+        }
+    
+        .form-group {
+            margin-bottom: 25px;
+        }
+    
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #bdc3c7;
+        }
+    
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background-color: #2c2c2c;
+            color: #fff;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+    
+        input:focus, select:focus, textarea:focus {
+            border-color: #f39c12;
+            outline: none;
+            box-shadow: 0 0 5px rgba(243, 156, 18, 0.6);
+        }
+    
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    
+        .form-check-label {
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+    
+        .form-text {
+            color: #7f8c8d;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    
+        .add-user-btn {
+            display: inline-block;
+            background-color: #f39c12;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: background-color 0.3s;
+        }
+    
+        .add-user-btn:hover {
+            background-color: #e67e22;
+        }
+    
+        button[type="submit"] {
+            background-color: #f39c12;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+    
+        button[type="submit"]:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+        }
+    
+        .profile-specific {
+            padding: 15px;
+            background-color: #2a2a2a;
+            border: 1px dashed #555;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+        color: #bdc3c7;
+    }
+
+    input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #f39c12;
+        cursor: pointer;
+    }
+    </style>
+    
+
+    <script>
+        function showProfileFields() {
+            const userType = document.getElementById('id_user_type').value;
+            const adminFields = document.getElementById('admin_fields');
+            const teacherFields = document.getElementById('teacher_fields');
+            const studentFields = document.getElementById('student_fields');
+    
+            [adminFields, teacherFields, studentFields].forEach(field => {
+                field.style.display = 'none';
+            });
+    
+            if (userType === 'admin') {
+                adminFields.style.display = 'block';
+            } else if (userType === 'teacher') {
+                teacherFields.style.display = 'block';
+            } else if (userType === 'student') {
+                studentFields.style.display = 'block';
+            }
+        }
+    
+        document.addEventListener('DOMContentLoaded', function() {
+            showProfileFields();
+            document.getElementById('id_user_type').addEventListener('change', showProfileFields);
+        });
+    </script>
+    
+{% endblock %}

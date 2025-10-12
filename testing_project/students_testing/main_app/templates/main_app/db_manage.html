@@ -1,0 +1,126 @@
+{% extends 'main_app/base_admin_profile.html' %}
+{% block content %}
+<style>
+  .db-table-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .db-table-link {
+    display: block;
+    padding: 8px 14px;
+    margin: 2px 0;
+    border-radius: 6px;
+    color: #F39C12;
+    background: none;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s;
+  }
+  .db-table-link:hover {
+    background: rgba(243,156,18,0.12);
+    color: #fff;
+    text-decoration: none;
+  }
+  .db-table-selected {
+    display: block;
+    padding: 8px 14px;
+    margin: 2px 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #F39C12 0%, #E67E22 100%);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(243,156,18,0.08);
+    cursor: default;
+  }
+  .db-table-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+    border-radius: 8px;
+    background: #181c22;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom: 10px;
+  }
+  .db-manage-flex {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    min-height: 400px;
+  }
+  .db-manage-right {
+    flex: 1 1 0%;
+    min-width: 0;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+</style>
+<div class="card">
+  <h2><i class="fa-solid fa-database"></i> Управление базой данных</h2>
+  <div class="db-manage-flex">
+    <div style="min-width:220px;">
+      <h3>Таблицы</h3>
+      <ul class="db-table-list">
+        {% for t in tables %}
+          <li>
+            {% if t == selected_table %}
+              <span class="db-table-selected">{{ t }}</span>
+            {% else %}
+              <a href="{% url 'db_manage_table' t %}" class="db-table-link">{{ t }}</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="db-manage-right">
+      <form method="post" style="margin-bottom:20px;">
+        {% csrf_token %}
+        <label for="sql_query"><b>SQL-запрос (только SELECT):</b></label>
+        <textarea name="sql_query" id="sql_query" rows="4" style="width:100%;font-family:monospace;font-size:15px;padding:8px;border-radius:8px;border:1px solid #444;">{{ sql_query }}</textarea>
+        <div style="margin-top:10px;">
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-play"></i> Выполнить</button>
+        </div>
+      </form>
+      {% if error %}
+        <div style="color:red; margin-bottom:10px;">Ошибка: {{ error }}</div>
+      {% endif %}
+      {% if table_data %}
+        <div class="db-table-scroll">
+          <table class="admin-table">
+            <tr>
+              {% for col in columns %}
+                <th>{{ col }}</th>
+              {% endfor %}
+            </tr>
+            {% for row in table_data %}
+              <tr>
+                {% for val in row %}
+                  <td>{{ val }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </table>
+        </div>
+      {% elif sql_query %}
+        <div>Нет данных.</div>
+      {% else %}
+        <div>Введите SELECT-запрос или выберите таблицу.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<script>
+  // Клик по таблице — автозаполнение textarea и отправка формы
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.db-table-link').forEach(function(link) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const table = this.textContent.trim();
+        document.getElementById('sql_query').value = `SELECT * FROM "${table}" LIMIT 50`;
+        document.getElementById('sql_query').form.submit();
+      });
+    });
+  });
+</script>
+{% endblock %} 

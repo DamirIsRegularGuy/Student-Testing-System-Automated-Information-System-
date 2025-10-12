@@ -1,0 +1,261 @@
+{% extends 'messaging/layout.html' %}
+
+{% block main_content %}
+<div class="message-list-container">
+    <h3 class="section-title">Последние полученные сообщения</h3>
+    
+    {% if last_sent_messages %}
+    <div class="messages-grid {{ profile_type }}">
+        {% for message in last_sent_messages %}
+        <div class="message-card {% if not message.is_read %}unread{% endif %}" 
+             data-url="{% url 'messaging:message_detail' message.pk %}">
+            <div class="message-header">
+                <div class="sender-info">
+                    <span class="sender-avatar">{{ message.sender_id.username|first|upper }}</span>
+                    <div>
+                        <span class="sender-name">{{ message.sender_id.username }}</span>
+                        <span class="message-type">{{ message.message_type|title}}</span>
+                    </div>
+                </div>
+                <span class="message-date">{{ message.time_mess|date:"d.m.Y H:i" }}</span>
+            </div>
+            <div class="message-content">
+                <p>{{ message.content|truncatechars:30 }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="far fa-envelope-open"></i>
+        <p>Нет полученных сообщений</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    /* Базовые стили */
+    .message-list-container {
+        padding: 1.5rem;
+    }
+    .section-title {
+        font-size: 1.5rem;
+        color: white;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .messages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.25rem;
+    }
+    
+    .message-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .message-card.unread {
+        border-left: 4px solid;
+    }
+    
+    .message-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .sender-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .sender-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+    
+    .sender-name {
+        font-weight: 600;
+        display: block;
+    }
+    
+    .message-type {
+        font-size: 0.75rem;
+        opacity: 0.8;
+    }
+    
+    .message-date {
+        font-size: 0.8rem;
+        color: #666;
+    }
+    
+    .message-content {
+        flex-grow: 1;
+        line-height: 1.5;
+        word-wrap: break-word;
+        padding: 0.75rem;
+        border-radius: 5px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #666;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+    
+    /* Стили для студента */
+    .student .section-title {
+        color: #3498DB;
+        border-bottom: 1px solid rgba(52, 152, 219, 0.2);
+    }
+    
+    .student .message-card {
+        background: #212830;
+        border-left: 4px solid transparent;
+    }
+    
+    .student .message-card.unread {
+        border-left-color: #3498DB;
+    }
+    
+    .student .message-card:hover {
+        background: rgba(52, 152, 219, 0.08);
+    }
+    
+    .student .sender-avatar {
+        background: rgba(52, 152, 219, 0.2);
+        color: #3498DB;
+    }
+    
+    .student .sender-name {
+        color: #3498DB;
+    }
+    
+    .student .message-type {
+        color: #95A5A6;
+    }
+    
+    .student .message-content {
+        background: #1E2429;
+        color: #fff;
+    }
+    
+    .student .empty-state i {
+        color: #3498DB;
+    }
+    
+    /* Стили для преподавателя */
+    .teacher .section-title {
+        color: #2ECC71;
+        border-bottom: 1px solid rgba(46, 204, 113, 0.2);
+    }
+    
+    .teacher .message-card {
+        background: #212830;
+        border-left: 4px solid transparent;
+    }
+    
+    .teacher .message-card.unread {
+        border-left-color: #2ECC71;
+    }
+    
+    .teacher .message-card:hover {
+        background: rgba(46, 204, 113, 0.08);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .teacher .sender-avatar {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ECC71;
+        font-size: 20px;
+    }
+    
+    .teacher .sender-name {
+        color: #2ECC71;
+    }
+    
+    .teacher .message-type {
+        color: #95A5A6;
+    }
+    
+    .teacher .message-content {
+        background: #1E2429;
+        color: #fff;
+    }
+    
+    .teacher .empty-state i {
+        color: #2ECC71;
+    }
+    
+    /* Стили для администратора */
+    .admin .section-title {
+        color: #F39C12;
+        border-bottom: 1px solid rgba(243, 156, 18, 0.2);
+    }
+    
+    .admin .message-card {
+        background: #212830;
+        border-left: 4px solid transparent;
+    }
+    
+    .admin .message-card.unread {
+        border-left-color: #F39C12;
+    }
+    
+    .admin .message-card:hover {
+        background: rgba(243, 156, 18, 0.08);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .admin .sender-avatar {
+        background: rgba(243, 156, 18, 0.2);
+        color: #F39C12;
+    }
+    
+    .admin .sender-name {
+        color: #F39C12;
+    }
+    
+    .admin .message-type {
+        color: #95A5A6;
+    }
+    
+    .admin .message-content {
+        background: #1E2429;
+        color: #fff;
+    }
+    
+    .admin .empty-state i {
+        color: #F39C12;
+    }
+</style>
+
+{% endblock %}

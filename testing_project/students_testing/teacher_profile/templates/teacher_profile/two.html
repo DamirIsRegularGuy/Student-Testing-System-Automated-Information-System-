@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard two{% endblock %}</title>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>Welcome</h2>
+            <ul>
+                <li><a>Dashboard</a></li>
+                <li><a>Exams</a></li>
+                <li><a>Results</a></li>
+                <li><a>Messages</a></li>
+                <li><a>Settings</a></li>
+                <li><a>Help</a></li>
+            </ul>
+            <button class="logout"><a href="{% url 'logout' %}">Log out</a></button>
+        </div>
+        <div class="main-content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,483 @@
+{% extends 'main_app/base_admin_profile.html' %}
+
+{% block title %}Анализ статистики{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-semibold mb-6"><i class="fa-solid fa-chart-pie text-amber-500"></i> Расширенный анализ статистики</h1>
+
+<!-- Общая статистика в плашках -->
+<div class="quick-stats">
+    <div class="stat-card users">
+        <h3>Всего тестов</h3>
+        <div class="number">{{ total_tests }}</div>
+        <div class="trend"><i class="fas fa-clipboard-list"></i> {{ total_questions }} вопросов</div>
+    </div>
+    
+    <div class="stat-card tests">
+        <h3>Попыток прохождения</h3>
+        <div class="number">{{ total_results }}</div>
+        <div class="trend up"><i class="fas fa-check"></i> {{ completed_results }} завершено</div>
+    </div>
+    
+    <div class="stat-card results">
+        <h3>Процент прохождения</h3>
+        <div class="number">{{ completed_percentage }}%</div>
+        <div class="trend up"><i class="fas fa-graduation-cap"></i> средний показатель</div>
+    </div>
+    
+    <div class="stat-card alerts">
+        <h3>Активных пользователей</h3>
+        <div class="number">{{ active_users }}</div>
+        <div class="trend up"><i class="fas fa-users"></i> за последние 30 дней</div>
+    </div>
+</div>
+
+<!-- Разделы аналитики -->
+<div class="dashboard-section mt-8">
+    <h3 class="section-title"><i class="fas fa-calendar-alt text-amber-500"></i> Анализ активности пользователей</h3>
+    
+    <div class="analytics-grid">
+        <!-- График активности по дням недели -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h4>Активность по дням недели</h4>
+                <div class="analytics-actions">
+                    <button class="action-btn" id="weekdayTypeSwitch" title="Переключить тип графика"><i class="fas fa-exchange-alt"></i></button>
+                </div>
+            </div>
+            <div class="analytics-body">
+                <canvas id="weekdayActivityChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+        
+        <!-- График активности по часам -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h4>Активность по времени суток</h4>
+                <div class="analytics-actions">
+                    <button class="action-btn" title="Экспорт данных"><i class="fas fa-download"></i></button>
+                </div>
+            </div>
+            <div class="analytics-body">
+                <canvas id="hourlyActivityChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Статистика прогресса -->
+<div class="dashboard-section mt-8">
+    <h3 class="section-title"><i class="fas fa-chart-line text-amber-500"></i> Динамика результатов</h3>
+    
+    <div class="analytics-card">
+        <div class="analytics-header">
+            <h4>Динамика результатов по неделям</h4>
+            <div class="analytics-actions">
+                <select id="weeklyStatSelector" class="bg-gray-800 text-gray-200 border border-gray-700 rounded px-2 py-1">
+                    <option value="avg_score">Средний балл</option>
+                    <option value="pass_rate">% успешных</option>
+                    <option value="count">Количество</option>
+                </select>
+            </div>
+        </div>
+        <div class="analytics-body">
+            <canvas id="weeklyProgressChart" width="800" height="300"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Анализ тестов -->
+<div class="dashboard-section mt-8">
+    <h3 class="section-title"><i class="fas fa-tasks text-amber-500"></i> Анализ тестов</h3>
+    
+    <div class="analytics-grid">
+        <!-- Анализ по уровню сложности -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h4>Тесты по уровню сложности</h4>
+            </div>
+            <div class="analytics-body">
+                <div class="overflow-x-auto">
+                    <table class="admin-table" style="font-size: 14px;">
+                        <thead>
+                            <tr>
+                                <th>Уровень сложности</th>
+                                <th>Кол-во тестов</th>
+                                <th>Попыток</th>
+                                <th>Сред. балл</th>
+                                <th>Сложность</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for topic in topic_stats %}
+                            <tr>
+                                <td>{{ topic.difficulty }}</td>
+                                <td>{{ topic.count }}</td>
+                                <td>{{ topic.total_attempts }}</td>
+                                <td>{{ topic.avg_score|floatformat:1 }}%</td>
+                                <td>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                                        <div class="bg-amber-500 h-2.5 rounded-full" style="width: {{ topic.difficulty_rate|floatformat:0 }}%"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">Нет данных для отображения</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Распределение сложности вопросов -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h4>Распределение сложности вопросов</h4>
+            </div>
+            <div class="analytics-body">
+                <canvas id="questionDifficultyChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Сложные вопросы -->
+<div class="dashboard-section mt-8">
+    <h3 class="section-title"><i class="fas fa-exclamation-triangle text-amber-500"></i> Наиболее сложные вопросы</h3>
+    
+    <div class="analytics-card">
+        <div class="analytics-header">
+            <h4>Вопросы с высоким процентом ошибок</h4>
+            <div class="analytics-actions">
+                <button class="btn-secondary"><i class="fas fa-file-export"></i> Экспорт</button>
+            </div>
+        </div>
+        <div class="analytics-body">
+            <div class="overflow-x-auto">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Текст вопроса</th>
+                            <th>Тест</th>
+                            <th>Кол-во ответов</th>
+                            <th>% ошибок</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for question in difficult_questions %}
+                        <tr>
+                            <td>{{ question.question__question_text|truncatechars:50 }}</td>
+                            <td>{{ question.question__test__title|default:"—" }}</td>
+                            <td>{{ question.total_count }}</td>
+                            <td>
+                                <span class="status-badge {% if question.error_rate > 75 %}inactive{% elif question.error_rate > 50 %}warning{% else %}active{% endif %}">
+                                    {{ question.error_rate|floatformat:1 }}%
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <button class="action-btn view-btn" title="Просмотр"><i class="fas fa-eye"></i></button>
+                                <button class="action-btn edit-btn" title="Редактировать"><i class="fas fa-edit"></i></button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4">Нет данных для отображения</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Скрипты для графиков -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log("Initializing charts...");
+        
+        // Данные для графиков
+        // Weekday data
+        const weekdayLabels = [{% for item in weekday_data %}'{{ item.day }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+        const weekdayCounts = [{% for item in weekday_data %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+        const weekdayScores = [{% for item in weekday_data %}{{ item.avg_score }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+        
+        // Hourly data
+        const hourlyLabels = [{% for item in hourly_data %}'{{ item.hour }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+        const hourlyCounts = [{% for item in hourly_data %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+        
+        // Weekly data
+        const weeklyLabels = [{% for item in weekly_data %}'{{ item.week }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+        const weeklyScores = [{% for item in weekly_data %}{{ item.avg_score }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+        const weeklyPassRates = [{% for item in weekly_data %}{{ item.pass_rate }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+        const weeklyCounts = [{% for item in weekly_data %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+        
+        // Difficulty distribution
+        const difficultyData = [
+            {{ difficulty_distribution.0 }}, 
+            {{ difficulty_distribution.1 }}, 
+            {{ difficulty_distribution.2 }}
+        ];
+        
+        // Отладка данных
+        console.log("Weekday labels:", weekdayLabels);
+        console.log("Weekday counts:", weekdayCounts);
+        console.log("Weekly data:", weeklyLabels, weeklyScores);
+        console.log("Difficulty distribution:", difficultyData);
+        
+        // Устанавливаем процент завершения для отображения
+        document.querySelector('.stat-card.results .number').textContent = 
+            '{{ completed_results|default:0 }}' > 0 ? 
+            Math.round(('{{ completed_results|default:0 }}' / '{{ total_results|default:1 }}') * 100) + '%' : 
+            '0%';
+            
+        // Активность по дням недели
+        const weekdayCtx = document.getElementById('weekdayActivityChart').getContext('2d');
+        const weekdayChart = new Chart(weekdayCtx, {
+            type: 'bar',
+            data: {
+                labels: weekdayLabels,
+                datasets: [{
+                    label: 'Количество попыток',
+                    data: weekdayCounts,
+                    backgroundColor: 'rgba(243, 156, 18, 0.7)',
+                    borderColor: '#F39C12',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#95A5A6'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Переключатель типа графика для дней недели
+        document.getElementById('weekdayTypeSwitch').addEventListener('click', function() {
+            if (weekdayChart.data.datasets[0].label === 'Количество попыток') {
+                weekdayChart.data.datasets[0].label = 'Средний балл';
+                weekdayChart.data.datasets[0].data = weekdayScores;
+                weekdayChart.data.datasets[0].backgroundColor = 'rgba(52, 152, 219, 0.7)';
+                weekdayChart.data.datasets[0].borderColor = '#3498DB';
+            } else {
+                weekdayChart.data.datasets[0].label = 'Количество попыток';
+                weekdayChart.data.datasets[0].data = weekdayCounts;
+                weekdayChart.data.datasets[0].backgroundColor = 'rgba(243, 156, 18, 0.7)';
+                weekdayChart.data.datasets[0].borderColor = '#F39C12';
+            }
+            weekdayChart.update();
+        });
+        
+        // Активность по часам
+        const hourlyCtx = document.getElementById('hourlyActivityChart').getContext('2d');
+        new Chart(hourlyCtx, {
+            type: 'line',
+            data: {
+                labels: hourlyLabels,
+                datasets: [{
+                    label: 'Количество попыток',
+                    data: hourlyCounts,
+                    fill: true,
+                    backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                    borderColor: '#3498DB',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#3498DB'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#95A5A6'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#95A5A6',
+                            maxRotation: 90,
+                            minRotation: 0,
+                            callback: function(value, index) {
+                                return index % 2 === 0 ? this.getLabelForValue(value) : '';
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Динамика результатов по неделям
+        const weeklyCtx = document.getElementById('weeklyProgressChart').getContext('2d');
+        const weeklyChart = new Chart(weeklyCtx, {
+            type: 'line',
+            data: {
+                labels: weeklyLabels,
+                datasets: [{
+                    label: 'Средний балл',
+                    data: weeklyScores,
+                    backgroundColor: 'rgba(243, 156, 18, 0.2)',
+                    borderColor: '#F39C12',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#F39C12'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#95A5A6'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Переключатель данных для недельного графика
+        document.getElementById('weeklyStatSelector').addEventListener('change', function() {
+            const value = this.value;
+            
+            if (value === 'avg_score') {
+                weeklyChart.data.datasets[0].label = 'Средний балл';
+                weeklyChart.data.datasets[0].data = weeklyScores;
+                weeklyChart.data.datasets[0].borderColor = '#F39C12';
+                weeklyChart.data.datasets[0].pointBackgroundColor = '#F39C12';
+                weeklyChart.options.scales.y.beginAtZero = true;
+            } else if (value === 'pass_rate') {
+                weeklyChart.data.datasets[0].label = 'Процент успешных попыток';
+                weeklyChart.data.datasets[0].data = weeklyPassRates;
+                weeklyChart.data.datasets[0].borderColor = '#2ECC71';
+                weeklyChart.data.datasets[0].pointBackgroundColor = '#2ECC71';
+                weeklyChart.options.scales.y.beginAtZero = true;
+            } else if (value === 'count') {
+                weeklyChart.data.datasets[0].label = 'Количество попыток';
+                weeklyChart.data.datasets[0].data = weeklyCounts;
+                weeklyChart.data.datasets[0].borderColor = '#3498DB';
+                weeklyChart.data.datasets[0].pointBackgroundColor = '#3498DB';
+                weeklyChart.options.scales.y.beginAtZero = true;
+            }
+            
+            weeklyChart.update();
+        });
+        
+        // График распределения сложности вопросов
+        const difficultyCtx = document.getElementById('questionDifficultyChart').getContext('2d');
+        new Chart(difficultyCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Легкие (>70% верных)', 'Средние (30-70% верных)', 'Сложные (<30% верных)'],
+                datasets: [{
+                    data: difficultyData,
+                    backgroundColor: [
+                        'rgba(46, 204, 113, 0.7)',  // Зеленый - легкие
+                        'rgba(243, 156, 18, 0.7)',  // Оранжевый - средние
+                        'rgba(231, 76, 60, 0.7)'    // Красный - сложные
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#141414'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#95A5A6',
+                            padding: 15
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+<style>
+    /* Дополнительные стили для страницы */
+    .status-badge.warning {
+        background-color: rgba(243, 156, 18, 0.15);
+        color: #F39C12;
+    }
+    
+    .overflow-x-auto {
+        overflow-x: auto;
+    }
+    
+    #weeklyStatSelector {
+        background-color: #1E2429;
+        color: #95A5A6;
+        border: 1px solid #34495E;
+        padding: 5px 10px;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %} 

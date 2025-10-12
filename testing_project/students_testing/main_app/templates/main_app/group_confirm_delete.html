@@ -1,0 +1,76 @@
+{% extends 'main_app/base_admin_profile.html' %}
+{% block title %}Подтверждение удаления группы{% endblock %}
+
+{% block content %}
+    <div class="confirm-delete">
+        <h2>Удаление группы</h2>
+        <p class="warning-text">Вы уверены, что хотите удалить группу <strong>"{{ group.name }}"</strong>? Это действие необратимо.</p>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="button-group">
+                <button type="submit" class="delete-btn">Да, удалить</button>
+                <a href="{% url 'group_list' %}" class="cancel-btn">Отмена</a>
+            </div>
+        </form>
+    </div>
+
+    <style>
+        .confirm-delete {
+            max-width: 600px;
+            margin: 60px auto;
+            background-color: #1E1E1E;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            color: #ECF0F1;
+        }
+
+        .confirm-delete h2 {
+            color: #F39C12;
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+
+        .warning-text {
+            font-size: 16px;
+            color: #E74C3C;
+            margin-bottom: 30px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .delete-btn {
+            background-color: #D9534F;
+            color: #fff;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background-color: #C0392B;
+        }
+
+        .cancel-btn {
+            background-color: #34495E;
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            background-color: #2C3E50;
+        }
+    </style>
+{% endblock %}

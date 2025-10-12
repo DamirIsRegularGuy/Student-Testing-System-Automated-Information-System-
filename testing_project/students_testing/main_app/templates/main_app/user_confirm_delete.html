@@ -1,0 +1,68 @@
+{% extends 'main_app/base_admin_profile.html' %}
+{% block title %}Подтверждение удаления{% endblock %}
+
+{% block content %}
+    <div class="confirm-delete">
+        <h2 class="delete-title">Удаление пользователя</h2>
+        <p class="delete-text">Вы уверены, что хотите удалить пользователя <strong>{{ object.first_name }} {{ object.last_name }}</strong>?</p>
+        <form method="POST" class="delete-form">
+            {% csrf_token %}
+            <button type="submit" class="btn delete-btn">Да, удалить</button>
+            <a href="{% url 'user_detail' object.pk %}" class="btn cancel-btn">Отмена</a>
+        </form>
+    </div>
+
+    <style>
+        .confirm-delete {
+            max-width: 600px;
+            margin: 80px auto;
+            background-color: #1e1e1e;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+
+        .delete-title {
+            font-size: 24px;
+            color: #E74C3C;
+            margin-bottom: 20px;
+        }
+
+        .delete-text {
+            font-size: 16px;
+            color: #BDC3C7;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .delete-btn {
+            background-color: #E74C3C;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background-color: #C0392B;
+        }
+
+        .cancel-btn {
+            background-color: #34495E;
+            color: white;
+            margin-left: 12px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cancel-btn:hover {
+            background-color: #2C3E50;
+        }
+    </style>
+{% endblock %}
