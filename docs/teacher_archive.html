@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head><script>window.fetch=()=>Promise.resolve(new Response('{}'));
+function demoNote(){let n=document.createElement('div');n.textContent='Демо: это действие работает только в полной версии';n.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;padding:12px;background:#1a1c23;color:#fff;border-radius:8px;z-index:99999;text-align:center';document.body.appendChild(n);setTimeout(()=>n.remove(),2500)}
+addEventListener('submit',e=>{e.preventDefault();demoNote()},true);
+addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(/^([\w-]+\.html|https?:)/.test(h)||h==='#'||!h)return;e.preventDefault();demoNote()},true);</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архив тестов</title>
+    
+    <!-- Подключение Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Подключение Chart.js для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #141414; /* Темный фон */
+            color: #FFFFFF; /* Белый текст для контраста */
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #1A1C23; /* Более темный и современный фон */
+            color: #95A5A6; /* Светло-серый */
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495E;
+        }
+        
+        .teacher-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #27AE60, #2ECC71);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            padding: 20px;
+            flex-direction: column;
+        }
+        
+        .nav-section {
+            margin-bottom: 20px;
+        }
+        
+        .nav-section-title {
+            color: #6C7883;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 15px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            color: #95A5A6;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            transition: all 0.3s;
+            font-size: 16px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .sidebar-nav a i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-nav a:hover {
+            color: #2ECC71; /* Зеленый акцент для преподавателей */
+            background: rgba(46, 204, 113, 0.1);
+            transform: translateX(3px);
+        }
+        
+        .active-link {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ECC71 !important;
+            font-weight: 600;
+        }
+        
+        .active-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(to bottom, #2ECC71, #27AE60);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .logout-link {
+            background: none;
+            border-top: 1px solid #34495E;
+            margin-top: auto;
+            padding: 15px;
+            color: #D9534F !important; /* Темно-красный */
+            font-weight: bold;
+        }
+
+        .logout-link:hover {
+            color: #C0392B !important;
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        /* Стили карточек и форм */
+        .card {
+            background-color: #212830;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2, .card h3 {
+            color: #2ECC71;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card h2 i, .card h3 i {
+            margin-right: 10px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .test-metric {
+            background: #1E2429;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .test-metric:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .test-metric .metric-title {
+            font-size: 16px;
+            color: #95A5A6;
+            margin-bottom: 10px;
+        }
+        
+        .test-metric .metric-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2ECC71;
+            margin-bottom: 10px;
+        }
+        
+        .test-metric .metric-change {
+            font-size: 14px;
+            color: #95A5A6;
+        }
+        
+        .test-metric .metric-change.positive {
+            color: #2ECC71;
+        }
+        
+        .test-metric .metric-change.negative {
+            color: #E74C3C;
+        }
+        
+        .groups-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .groups-table th, .groups-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .groups-table th {
+            font-weight: 600;
+            color: #95A5A6;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .groups-table tbody tr {
+            transition: background 0.3s;
+        }
+        
+        .groups-table tbody tr:hover {
+            background: rgba(46, 204, 113, 0.05);
+        }
+        
+        .groups-table td {
+            vertical-align: middle;
+        }
+        
+        .groups-table .group-name {
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .groups-table .group-meta {
+            font-size: 14px;
+            color: #95A5A6;
+        }
+        
+        .groups-table .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ECC71;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .groups-table .btn-small:hover {
+            background: rgba(46, 204, 113, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .recent-tests {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .recent-test-item {
+            display: flex;
+            align-items: center;
+            background: rgba(46, 204, 113, 0.08);
+            padding: 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .recent-test-item:hover {
+            transform: translateY(-3px);
+            background: rgba(46, 204, 113, 0.12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .recent-test-item .test-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            background: rgba(46, 204, 113, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: #2ECC71;
+            font-size: 20px;
+        }
+        
+        .recent-test-item .test-info {
+            flex-grow: 1;
+        }
+        
+        .recent-test-item .test-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .recent-test-item .test-meta {
+            display: flex;
+            color: #95A5A6;
+            font-size: 14px;
+            gap: 15px;
+        }
+        
+        .recent-test-item .test-stats {
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+        }
+        
+        .recent-test-item .test-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-right: 20px;
+        }
+        
+        .recent-test-item .test-stat:last-child {
+            margin-right: 0;
+        }
+        
+        .recent-test-item .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2ECC71;
+        }
+        
+        .recent-test-item .stat-label {
+            font-size: 12px;
+            color: #95A5A6;
+        }
+
+        input, select, textarea {
+            background-color: rgba(255, 255, 255, 0.07);
+            border: 1px solid #34495E;
+            border-radius: 5px;
+            padding: 8px 12px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2ECC71;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
+        }
+
+        .btn {
+            background-color: #2ECC71;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 5px;
+            padding: 8px 16px;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #27AE60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="role-admin">
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div>
+                <div class="sidebar-header">
+                    <h2>Добро пожаловать</h2>
+                    <div>Борис Примеров</div>
+                    <div class="teacher-badge">Преподаватель</div>
+                </div>
+                <nav class="sidebar-nav">
+                    <div class="nav-section">
+                        <div class="nav-section-title">Основное</div>
+                        <a href="teacher.html" ><i class="fa-solid fa-gauge-high"></i> Панель управления</a>
+                        <a href="test_create.html" ><i class="fa-solid fa-file-circle-plus"></i> Управление тестами</a>
+                        <a href="select_test.html" ><i class="fa-solid fa-clipboard-check"></i> Прохождение теста</a>
+                    </div>
+                    
+                    <div class="nav-section">
+                        <div class="nav-section-title">Аналитика</div>
+                        <a href="#demo" ><i class="fa-solid fa-chart-bar"></i> Просмотр результатов</a>
+                        <a href="teacher_analytics.html" ><i class="fa-solid fa-chart-pie"></i> Анализ статистики</a>
+                        <a href="#demo" ><i class="fa-solid fa-user-edit"></i> Проверка открытых вопросов</a>
+                        <a href="teacher_archive.html" ><i class="fa-solid fa-archive"></i> Архив тестов</a>
+                    </div>
+                    
+                    <div class="nav-section">
+                        <div class="nav-section-title">Управление</div>
+                        <a href="group_list.html" ><i class="fa-solid fa-users"></i> Группы</a>
+                        <a href="inbox.html" ><i class="fa-solid fa-bell"></i> Уведомления</a>
+                    </div>
+                    
+                    <div class="nav-section">
+                        <div class="nav-section-title">Профиль</div>
+                        <a href="profile.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
+                        <a href="teacher_help.html" ><i class="fa-solid fa-circle-question"></i> Помощь</a>
+                    </div>
+                </nav>
+            </div>
+            <a href="index.html" class="sidebar-nav logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i> Выйти
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            
+<div class="test-archive-container">
+    <div class="card">
+        <h2><i class="fa-solid fa-archive"></i> Архив тестов</h2>
+        <p>Управляйте своими тестами, меняйте их статус и назначайте группам</p>
+
+        <!-- Search and Filter Controls -->
+        <div class="controls-panel">
+            <form method="GET" action="teacher_archive.html" class="search-filter-form">
+                <div class="search-box">
+                    <input type="text" name="search" placeholder="Поиск по названию теста" value="">
+                    <button type="submit" class="btn-icon"><i class="fa-solid fa-search"></i></button>
+                </div>
+                
+                <div class="filter-box">
+                    <select name="status" onchange="this.form.submit()">
+                        <option value="">Все статусы</option>
+                        
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tests List -->
+        <div class="tests-list">
+            
+                <table class="data-table tests-table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Статус</th>
+                            <th>Назначенная группа</th>
+                            <th>Создан</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr data-test-id="1">
+                            <td class="test-title">Численные методы: основы</td>
+                            <td>
+                                <span class="status-badge status-passed">
+                                    Опубликован
+                                </span>
+                            </td>
+                            <td>
+                                
+                                    ПМ-1
+                                
+                            </td>
+                            <td>20.05.2026</td>
+                            <td class="actions">
+                                <a href="#demo" class="btn-icon" title="Просмотр теста">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                
+                                
+                                
+                                
+                                
+                                <div class="dropdown">
+                                    <button class="btn-icon dropdown-toggle" title="Еще действия">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu">
+                                        <a href="#demo" class="dropdown-item">
+                                            <i class="fa-solid fa-edit"></i> Редактировать
+                                        </a>
+                                        <button class="dropdown-item assign-group-btn" data-test-id="1">
+                                            <i class="fa-solid fa-user-group"></i> Назначить группе
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr data-test-id="2">
+                            <td class="test-title">Базы данных</td>
+                            <td>
+                                <span class="status-badge status-passed">
+                                    Опубликован
+                                </span>
+                            </td>
+                            <td>
+                                
+                                    ПМ-1
+                                
+                            </td>
+                            <td>20.05.2026</td>
+                            <td class="actions">
+                                <a href="#demo" class="btn-icon" title="Просмотр теста">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                
+                                
+                                
+                                
+                                
+                                <div class="dropdown">
+                                    <button class="btn-icon dropdown-toggle" title="Еще действия">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu">
+                                        <a href="#demo" class="dropdown-item">
+                                            <i class="fa-solid fa-edit"></i> Редактировать
+                                        </a>
+                                        <button class="dropdown-item assign-group-btn" data-test-id="2">
+                                            <i class="fa-solid fa-user-group"></i> Назначить группе
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr data-test-id="3">
+                            <td class="test-title">Линейная алгебра</td>
+                            <td>
+                                <span class="status-badge status-passed">
+                                    Опубликован
+                                </span>
+                            </td>
+                            <td>
+                                
+                                    ПМ-1
+                                
+                            </td>
+                            <td>20.05.2026</td>
+                            <td class="actions">
+                                <a href="#demo" class="btn-icon" title="Просмотр теста">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                
+                                
+                                
+                                
+                                
+                                <div class="dropdown">
+                                    <button class="btn-icon dropdown-toggle" title="Еще действия">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <div class="dropdown-menu">
+                                        <a href="#demo" class="dropdown-item">
+                                            <i class="fa-solid fa-edit"></i> Редактировать
+                                        </a>
+                                        <button class="dropdown-item assign-group-btn" data-test-id="3">
+                                            <i class="fa-solid fa-user-group"></i> Назначить группе
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            
+        </div>
+    </div>
+</div>
+
+<!-- Modal for assigning a test to a group -->
+<div class="modal" id="assignGroupModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Назначить тест группе</h3>
+            <button class="close-modal"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="assignGroupForm" method="POST">
+                
+                <div class="form-group">
+                    <label for="group_select">Выберите группу:</label>
+                    <select id="group_select" name="group_id" required>
+                        <option value="">-- Выберите группу --</option>
+                        
+                            <option value="1">ПМ-1</option>
+                        
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="submit" class="btn">Назначить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .test-archive-container {
+        max-width: 100%;
+    }
+    
+    .controls-panel {
+        display: flex;
+        margin-bottom: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 8px;
+    }
+    
+    .search-filter-form {
+        display: flex;
+        width: 100%;
+        gap: 15px;
+    }
+    
+    .search-box {
+        flex: 1;
+        position: relative;
+    }
+    
+    .search-box input {
+        width: 100%;
+        padding-right: 35px;
+    }
+    
+    .search-box .btn-icon {
+        position: absolute;
+        right: 5px;
+        top: 5px;
+        background: none;
+        border: none;
+        color: #95A5A6;
+    }
+    
+    .filter-box select {
+        width: 200px;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .data-table th, .data-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .data-table th {
+        background: rgba(0, 0, 0, 0.1);
+        font-weight: 600;
+        color: #95A5A6;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+    
+    .data-table tr:hover {
+        background: rgba(46, 204, 113, 0.05);
+    }
+    
+    .test-title {
+        font-weight: 600;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-draft {
+        background: rgba(52, 152, 219, 0.2);
+        color: #3498db;
+    }
+    
+    .status-published {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+    }
+    
+    .status-archived {
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+    }
+    
+    .actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-icon {
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        border-radius: 4px;
+        color: #95A5A6;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-icon:hover {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+        transform: translateY(-2px);
+    }
+    
+    .dropdown {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .dropdown-menu {
+        position: absolute;
+        right: 0;
+        top: 100%;
+        background: #1E2429;
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        min-width: 180px;
+        display: none;
+        z-index: 10;
+    }
+    
+    .dropdown-menu.show {
+        display: block;
+    }
+    
+    .dropdown-item {
+        display: block;
+        padding: 10px 15px;
+        color: #95A5A6;
+        text-decoration: none;
+        transition: all 0.2s;
+        cursor: pointer;
+        background: none;
+        border: none;
+        width: 100%;
+        text-align: left;
+    }
+    
+    .dropdown-item:hover {
+        background: rgba(46, 204, 113, 0.1);
+        color: #2ecc71;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 0;
+    }
+    
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+        color: rgba(255, 255, 255, 0.2);
+    }
+    
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal.show {
+        display: flex;
+    }
+    
+    .modal-content {
+        background: #1E2429;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .modal-body {
+        padding: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #95A5A6;
+    }
+    
+    .form-group select {
+        width: 100%;
+    }
+    
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: #95A5A6;
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle dropdowns
+        document.querySelectorAll('.dropdown-toggle').forEach(function(button) {
+            button.addEventListener('click', function() {
+                this.nextElementSibling.classList.toggle('show');
+            });
+        });
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.matches('.dropdown-toggle')) {
+                document.querySelectorAll('.dropdown-menu.show').forEach(function(dropdown) {
+                    if (!dropdown.parentElement.contains(event.target)) {
+                        dropdown.classList.remove('show');
+                    }
+                });
+            }
+        });
+        
+        // Handle status toggle buttons
+        document.querySelectorAll('.status-toggle').forEach(function(button) {
+            button.addEventListener('click', function() {
+                const testId = this.getAttribute('data-test-id');
+                const action = this.getAttribute('data-action');
+                const newStatus = action === 'publish' ? 'published' : 'archived';
+                
+                updateTestStatus(testId, newStatus);
+            });
+        });
+        
+        // Handle assign group buttons
+        document.querySelectorAll('.assign-group-btn').forEach(function(button) {
+            button.addEventListener('click', function() {
+                const testId = this.getAttribute('data-test-id');
+                showAssignGroupModal(testId);
+            });
+        });
+        
+        // Modal controls
+        document.querySelectorAll('.close-modal').forEach(function(button) {
+            button.addEventListener('click', function() {
+                hideModal();
+            });
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                hideModal();
+            }
+        });
+        
+        // Function to update test status
+        function updateTestStatus(testId, newStatus) {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            fetch(`/teacher/archive/test/${testId}/update-status/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: `status=${newStatus}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Reload the page to reflect changes
+                    window.location.reload();
+                } else {
+                    alert('Произошла ошибка при обновлении статуса теста');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Произошла ошибка при обновлении статуса теста');
+            });
+        }
+        
+        // Show assign group modal
+        function showAssignGroupModal(testId) {
+            const modal = document.getElementById('assignGroupModal');
+            const form = document.getElementById('assignGroupForm');
+            
+            // Set the form action
+            form.action = `/teacher/archive/test/${testId}/assign-group/`;
+            
+            // Show the modal
+            modal.classList.add('show');
+        }
+        
+        // Hide modal
+        function hideModal() {
+            document.querySelectorAll('.modal').forEach(function(modal) {
+                modal.classList.remove('show');
+            });
+        }
+    });
+</script>
+
+        </div>
+    </div>
+    
+    <!-- Скрипты для инициализации графиков -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // График успеваемости студентов по тестам
+            if (document.getElementById('studentsProgressChart')) {
+                var ctx = document.getElementById('studentsProgressChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Сен', 'Окт', 'Ноя', 'Дек', 'Янв', 'Фев', 'Мар'],
+                        datasets: [{
+                            label: 'Средний балл',
+                            data: [68, 72, 75, 79, 76, 82, 85],
+                            backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                            borderColor: '#2ecc71',
+                            borderWidth: 2,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#95A5A6'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                min: 0,
+                                max: 100,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // График распределения оценок
+            if (document.getElementById('testScoresChart')) {
+                var ctx = document.getElementById('testScoresChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['0-20', '21-40', '41-60', '61-80', '81-100'],
+                        datasets: [{
+                            label: 'Количество студентов',
+                            data: [5, 12, 25, 32, 18],
+                            backgroundColor: [
+                                'rgba(231, 76, 60, 0.7)',
+                                'rgba(230, 126, 34, 0.7)',
+                                'rgba(241, 196, 15, 0.7)',
+                                'rgba(46, 204, 113, 0.7)',
+                                'rgba(39, 174, 96, 0.7)'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // График по группам
+            if (document.getElementById('groupsChart')) {
+                var ctx = document.getElementById('groupsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ПИ-101', 'ИС-202', 'ПО-351', 'РИС-421'],
+                        datasets: [{
+                            data: [32, 25, 20, 18],
+                            backgroundColor: [
+                                'rgba(52, 152, 219, 0.7)',
+                                'rgba(155, 89, 182, 0.7)',
+                                'rgba(46, 204, 113, 0.7)',
+                                'rgba(241, 196, 15, 0.7)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#141414'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#95A5A6',
+                                    padding: 15
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

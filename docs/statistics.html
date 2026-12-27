@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head><script>window.fetch=()=>Promise.resolve(new Response('{}'));
+function demoNote(){let n=document.createElement('div');n.textContent='Демо: это действие работает только в полной версии';n.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;padding:12px;background:#1a1c23;color:#fff;border-radius:8px;z-index:99999;text-align:center';document.body.appendChild(n);setTimeout(()=>n.remove(),2500)}
+addEventListener('submit',e=>{e.preventDefault();demoNote()},true);
+addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(/^([\w-]+\.html|https?:)/.test(h)||h==='#'||!h)return;e.preventDefault();demoNote()},true);</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализ статистики</title>
+    
+    <!-- Подключение Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Подключение Chart.js для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #141414; /* Темный фон */
+            color: #FFFFFF; /* Белый текст для контраста */
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #1A1C23; /* Более темный и современный фон */
+            color: #95A5A6; /* Светло-серый */
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495E;
+        }
+        
+        .admin-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #FF5F6D, #FFC371);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            padding: 20px;
+            flex-direction: column;
+        }
+        
+        .nav-section {
+            margin-bottom: 20px;
+        }
+        
+        .nav-section-title {
+            color: #6C7883;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 15px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            color: #95A5A6;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            transition: all 0.3s;
+            font-size: 16px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .sidebar-nav a i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-nav a:hover {
+            color: #F39C12; /* Серебристо-золотой акцент */
+            background: rgba(243, 156, 18, 0.1);
+            transform: translateX(3px);
+        }
+        
+        .active-link {
+            background: rgba(243, 156, 18, 0.15);
+            color: #F39C12 !important;
+            font-weight: 600;
+        }
+        
+        .active-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(to bottom, #F39C12, #E67E22);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .logout-link {
+            background: none;
+            border-top: 1px solid #34495E;
+            margin-top: auto;
+            padding: 15px;
+            color: #D9534F !important; /* Темно-красный */
+            font-weight: bold;
+        }
+
+        .logout-link:hover {
+            color: #C0392B !important;
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #1E2429;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-card.users {
+            border-left-color: #3498DB;
+        }
+        
+        .stat-card.tests {
+            border-left-color: #2ECC71;
+        }
+        
+        .stat-card.results {
+            border-left-color: #F39C12;
+        }
+        
+        .stat-card.alerts {
+            border-left-color: #E74C3C;
+        }
+        
+        .stat-card h3 {
+            font-size: 14px;
+            color: #95A5A6;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .stat-card .trend {
+            margin-top: 8px;
+            font-size: 14px;
+        }
+        
+        .trend.up {
+            color: #2ECC71;
+        }
+        
+        .trend.down {
+            color: #E74C3C;
+        }
+        
+        .card {
+            background-color: #212830;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #F39C12;
+            margin-bottom: 15px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card h2 i {
+            margin-right: 10px;
+        }
+        
+        /* Стили для таблицы групп для администратора */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .admin-table th, .admin-table td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .admin-table th {
+            font-weight: 600;
+            color: #95A5A6;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background-color: #1E2429;
+        }
+        
+        .admin-table th.with-checkbox {
+            width: 40px;
+        }
+        
+        .admin-table tbody tr {
+            transition: background 0.3s;
+        }
+        
+        .admin-table tbody tr:hover {
+            background: rgba(243, 156, 18, 0.05);
+        }
+        
+        .admin-table td {
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        
+        .table-checkbox {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 2px solid #95A5A6;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            position: relative;
+            background-color: transparent;
+        }
+        
+        .table-checkbox:checked {
+            background-color: #F39C12;
+            border-color: #F39C12;
+        }
+        
+        .table-checkbox:checked:after {
+            content: '\f00c';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 10px;
+        }
+        
+        .group-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .group-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(45deg, #F39C12, #E67E22);
+            color: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        
+        .group-name {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+        
+        .group-meta {
+            font-size: 12px;
+            color: #95A5A6;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-badge.active {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: #2ECC71;
+        }
+        
+        .status-badge.inactive {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: #E74C3C;
+        }
+        
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            color: #95A5A6;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        
+        .edit-btn:hover {
+            color: #F39C12;
+        }
+        
+        .view-btn:hover {
+            color: #3498DB;
+        }
+        
+        .delete-btn:hover {
+            color: #E74C3C;
+        }
+        
+        .table-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .page-info {
+            color: #95A5A6;
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .pagination-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 1px solid #34495E;
+            color: #95A5A6;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            background: rgba(243, 156, 18, 0.1);
+            color: #F39C12;
+            border-color: #F39C12;
+        }
+        
+        .pagination-btn.active {
+            background: rgba(243, 156, 18, 0.2);
+            color: #F39C12;
+            border-color: #F39C12;
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .group-distribution {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .distribution-item {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: #F39C12;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .subcard-container {
+            margin-top: 20px;
+        }
+        
+        .subcard {
+            background: #1E2429;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subcard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .subcard-header h3 {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .subcard-header h3 i {
+            margin-right: 10px;
+            color: #F39C12;
+        }
+        
+        .subcard-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background-color: #F39C12;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 5px;
+            padding: 8px 12px;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-primary:hover {
+            background-color: #E67E22;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-weight: 600;
+            border-radius: 5px;
+            padding: 8px 12px;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .subcard-body {
+            padding: 0;
+        }
+        
+        .mt-6 {
+            margin-top: 24px;
+        }
+        
+        .mt-8 {
+            margin-top: 32px;
+        }
+        
+        .dashboard-section {
+            margin-top: 30px;
+        }
+        
+        .section-title {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: #F39C12;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        .analytics-card {
+            background: #1E2429;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .analytics-header h4 {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .analytics-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .analytics-body {
+            padding: 20px;
+        }
+    </style>
+</head>
+<body class="role-admin">
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Добро пожаловать</h2>
+                <div>Вера Образцова</div>
+                <div class="admin-badge">Администратор</div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Основное</div>
+                    <a href="#demo" ><i class="fa-solid fa-gauge-high"></i> Панель управления</a>
+                    <a href="users.html" ><i class="fa-solid fa-users"></i> Управление пользователями</a>
+                    <a href="group_list.html" ><i class="fa-solid fa-layer-group"></i> Список групп</a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Тестирование</div>
+                    <a href="test_create.html" ><i class="fa-solid fa-file-circle-plus"></i> Создание тестов</a>
+                    <a href="select_test.html" ><i class="fa-solid fa-cogs"></i> Прохождение тестов</a>
+                    <a href="performance.html" ><i class="fa-solid fa-chart-line"></i> Аналитика успеваемости</a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Система</div>
+                    <a href="statistics.html" ><i class="fa-solid fa-chart-pie"></i> Анализ статистики</a>
+                    <a href="#demo" >
+                        <i class="fa-solid fa-user-clock"></i> Журнал действий
+                    </a>
+                    <a href="#demo" ><i class="fa-solid fa-database"></i> Управление базой данных</a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Профиль</div>
+                    <a href="inbox.html" ><i class="fa-solid fa-bell"></i> Центр уведомлений</a>
+                    <a href="profile.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
+                </div>
+            </nav>
+            <a href="index.html" class="sidebar-nav logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i> Выйти
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            
+<h1 class="text-3xl font-semibold mb-6"><i class="fa-solid fa-chart-pie text-amber-500"></i> Расширенный анализ статистики</h1>
+
+<!-- Общая статистика в плашках -->
+<div class="quick-stats">
+    <div class="stat-card users">
+        <h3>Всего тестов</h3>
+        <div class="number"></div>
+        <div class="trend"><i class="fas fa-clipboard-list"></i>  вопросов</div>
+    </div>
+    
+    <div class="stat-card tests">
+        <h3>Попыток прохождения</h3>
+        <div class="number"></div>
+        <div class="trend up"><i class="fas fa-check"></i>  завершено</div>
+    </div>
+    
+    <div class="stat-card results">
+        <h3>Процент прохождения</h3>
+        <div class="number">%</div>
+        <div class="trend up"><i class="fas fa-graduation-cap"></i> средний показатель</div>
+    </div>
+    
+    <div class="stat-card alerts">
+        <h3>Активных пользователей</h3>
+        <div class="number"></div>
+        <div class="trend up"><i class="fas fa-users"></i> за последние 30 дней</div>
+    </div>
+</div>
+
+<!-- Разделы аналитики -->
+<div class="dashboard-section mt-8">
+    <h3 class="section-title"><i class="fas fa-calendar-alt text-amber-500"></i> Анализ активности пользователей</h3>
+    
+    <div class="analytics-grid">
+        <!-- График активности по дням недели -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h4>Активность по дням недели</h4>
+                <div class="analytics-actions">
+                    <button class="action-btn" id="weekdayTypeSwitch" title="Переключить тип графика"><i class="fas fa-exchange-alt"></i></button>
+                </div>
+            </div>
+            <div class="analytics-body">
+                <canvas id="weekdayActivityChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+        
+        <!-- График активности по часам -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h4>Активность по времени суток</h4>
+                <div class="analytics-actions">
+                    <button class="action-btn" title="Экспорт данных"><i class="fas fa-download"></i></button>
+                </div>
+            </div>
+            <div class="analytics-body">
+                <canvas id="hourlyActivityChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Статистика прогресса -->
+<div class="dashboard-section mt-8">
+    <h3 class="section-title"><i class="fas fa-chart-line text-amber-500"></i> Динамика результатов</h3>
+    
+    <div class="analytics-card">
+        <div class="analytics-header">
+            <h4>Динамика результатов по неделям</h4>
+            <div class="analytics-actions">
+                <select id="weeklyStatSelector" class="bg-gray-800 text-gray-200 border border-gray-700 rounded px-2 py-1">
+                    <option value="avg_score">Средний балл</option>
+                    <option value="pass_rate">% успешных</option>
+                    <option value="count">Количество</option>
+                </select>
+            </div>
+        </div>
+        <div class="analytics-body">
+            <canvas id="weeklyProgressChart" width="800" height="300"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Анализ тестов -->
+<div class="dashboard-section mt-8">
+    <h3 class="section-title"><i class="fas fa-tasks text-amber-500"></i> Анализ тестов</h3>
+    
+    <div class="analytics-grid">
+        <!-- Анализ по уровню сложности -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h4>Тесты по уровню сложности</h4>
+            </div>
+            <div class="analytics-body">
+                <div class="overflow-x-auto">
+                    <table class="admin-table" style="font-size: 14px;">
+                        <thead>
+                            <tr>
+                                <th>Уровень сложности</th>
+                                <th>Кол-во тестов</th>
+                                <th>Попыток</th>
+                                <th>Сред. балл</th>
+                                <th>Сложность</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                            <tr>
+                                <td colspan="5" class="text-center py-4">Нет данных для отображения</td>
+                            </tr>
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Распределение сложности вопросов -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h4>Распределение сложности вопросов</h4>
+            </div>
+            <div class="analytics-body">
+                <canvas id="questionDifficultyChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Сложные вопросы -->
+<div class="dashboard-section mt-8">
+    <h3 class="section-title"><i class="fas fa-exclamation-triangle text-amber-500"></i> Наиболее сложные вопросы</h3>
+    
+    <div class="analytics-card">
+        <div class="analytics-header">
+            <h4>Вопросы с высоким процентом ошибок</h4>
+            <div class="analytics-actions">
+                <button class="btn-secondary"><i class="fas fa-file-export"></i> Экспорт</button>
+            </div>
+        </div>
+        <div class="analytics-body">
+            <div class="overflow-x-auto">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Текст вопроса</th>
+                            <th>Тест</th>
+                            <th>Кол-во ответов</th>
+                            <th>% ошибок</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr>
+                            <td colspan="5" class="text-center py-4">Нет данных для отображения</td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Скрипты для графиков -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log("Initializing charts...");
+        
+        // Данные для графиков
+        // Weekday data
+        const weekdayLabels = [];
+        const weekdayCounts = [];
+        const weekdayScores = [];
+        
+        // Hourly data
+        const hourlyLabels = [];
+        const hourlyCounts = [];
+        
+        // Weekly data
+        const weeklyLabels = [];
+        const weeklyScores = [];
+        const weeklyPassRates = [];
+        const weeklyCounts = [];
+        
+        // Difficulty distribution
+        const difficultyData = [
+            , 
+            , 
+            
+        ];
+        
+        // Отладка данных
+        console.log("Weekday labels:", weekdayLabels);
+        console.log("Weekday counts:", weekdayCounts);
+        console.log("Weekly data:", weeklyLabels, weeklyScores);
+        console.log("Difficulty distribution:", difficultyData);
+        
+        // Устанавливаем процент завершения для отображения
+        document.querySelector('.stat-card.results .number').textContent = 
+            '0' > 0 ? 
+            Math.round(('0' / '1') * 100) + '%' : 
+            '0%';
+            
+        // Активность по дням недели
+        const weekdayCtx = document.getElementById('weekdayActivityChart').getContext('2d');
+        const weekdayChart = new Chart(weekdayCtx, {
+            type: 'bar',
+            data: {
+                labels: weekdayLabels,
+                datasets: [{
+                    label: 'Количество попыток',
+                    data: weekdayCounts,
+                    backgroundColor: 'rgba(243, 156, 18, 0.7)',
+                    borderColor: '#F39C12',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#95A5A6'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Переключатель типа графика для дней недели
+        document.getElementById('weekdayTypeSwitch').addEventListener('click', function() {
+            if (weekdayChart.data.datasets[0].label === 'Количество попыток') {
+                weekdayChart.data.datasets[0].label = 'Средний балл';
+                weekdayChart.data.datasets[0].data = weekdayScores;
+                weekdayChart.data.datasets[0].backgroundColor = 'rgba(52, 152, 219, 0.7)';
+                weekdayChart.data.datasets[0].borderColor = '#3498DB';
+            } else {
+                weekdayChart.data.datasets[0].label = 'Количество попыток';
+                weekdayChart.data.datasets[0].data = weekdayCounts;
+                weekdayChart.data.datasets[0].backgroundColor = 'rgba(243, 156, 18, 0.7)';
+                weekdayChart.data.datasets[0].borderColor = '#F39C12';
+            }
+            weekdayChart.update();
+        });
+        
+        // Активность по часам
+        const hourlyCtx = document.getElementById('hourlyActivityChart').getContext('2d');
+        new Chart(hourlyCtx, {
+            type: 'line',
+            data: {
+                labels: hourlyLabels,
+                datasets: [{
+                    label: 'Количество попыток',
+                    data: hourlyCounts,
+                    fill: true,
+                    backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                    borderColor: '#3498DB',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#3498DB'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#95A5A6'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#95A5A6',
+                            maxRotation: 90,
+                            minRotation: 0,
+                            callback: function(value, index) {
+                                return index % 2 === 0 ? this.getLabelForValue(value) : '';
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Динамика результатов по неделям
+        const weeklyCtx = document.getElementById('weeklyProgressChart').getContext('2d');
+        const weeklyChart = new Chart(weeklyCtx, {
+            type: 'line',
+            data: {
+                labels: weeklyLabels,
+                datasets: [{
+                    label: 'Средний балл',
+                    data: weeklyScores,
+                    backgroundColor: 'rgba(243, 156, 18, 0.2)',
+                    borderColor: '#F39C12',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#F39C12'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#95A5A6'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#95A5A6'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Переключатель данных для недельного графика
+        document.getElementById('weeklyStatSelector').addEventListener('change', function() {
+            const value = this.value;
+            
+            if (value === 'avg_score') {
+                weeklyChart.data.datasets[0].label = 'Средний балл';
+                weeklyChart.data.datasets[0].data = weeklyScores;
+                weeklyChart.data.datasets[0].borderColor = '#F39C12';
+                weeklyChart.data.datasets[0].pointBackgroundColor = '#F39C12';
+                weeklyChart.options.scales.y.beginAtZero = true;
+            } else if (value === 'pass_rate') {
+                weeklyChart.data.datasets[0].label = 'Процент успешных попыток';
+                weeklyChart.data.datasets[0].data = weeklyPassRates;
+                weeklyChart.data.datasets[0].borderColor = '#2ECC71';
+                weeklyChart.data.datasets[0].pointBackgroundColor = '#2ECC71';
+                weeklyChart.options.scales.y.beginAtZero = true;
+            } else if (value === 'count') {
+                weeklyChart.data.datasets[0].label = 'Количество попыток';
+                weeklyChart.data.datasets[0].data = weeklyCounts;
+                weeklyChart.data.datasets[0].borderColor = '#3498DB';
+                weeklyChart.data.datasets[0].pointBackgroundColor = '#3498DB';
+                weeklyChart.options.scales.y.beginAtZero = true;
+            }
+            
+            weeklyChart.update();
+        });
+        
+        // График распределения сложности вопросов
+        const difficultyCtx = document.getElementById('questionDifficultyChart').getContext('2d');
+        new Chart(difficultyCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Легкие (>70% верных)', 'Средние (30-70% верных)', 'Сложные (<30% верных)'],
+                datasets: [{
+                    data: difficultyData,
+                    backgroundColor: [
+                        'rgba(46, 204, 113, 0.7)',  // Зеленый - легкие
+                        'rgba(243, 156, 18, 0.7)',  // Оранжевый - средние
+                        'rgba(231, 76, 60, 0.7)'    // Красный - сложные
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#141414'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#95A5A6',
+                            padding: 15
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+<style>
+    /* Дополнительные стили для страницы */
+    .status-badge.warning {
+        background-color: rgba(243, 156, 18, 0.15);
+        color: #F39C12;
+    }
+    
+    .overflow-x-auto {
+        overflow-x: auto;
+    }
+    
+    #weeklyStatSelector {
+        background-color: #1E2429;
+        color: #95A5A6;
+        border: 1px solid #34495E;
+        padding: 5px 10px;
+        border-radius: 4px;
+    }
+</style>
+
+        </div>
+    </div>
+    
+    <!-- Скрипты для инициализации графиков -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Скрипты графиков будут инициализированы, если есть соответствующие элементы на странице
+            if (document.getElementById('usersChart')) {
+                var ctx = document.getElementById('usersChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл'],
+                        datasets: [{
+                            label: 'Активные пользователи',
+                            data: [65, 59, 80, 81, 56, 55, 72],
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            borderColor: '#3498db',
+                            borderWidth: 2,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#95A5A6'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            if (document.getElementById('testsChart')) {
+                var ctx = document.getElementById('testsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Матем', 'Физика', 'Химия', 'История', 'Литер', 'Англ'],
+                        datasets: [{
+                            label: 'Успешные попытки',
+                            data: [78, 65, 82, 75, 90, 68],
+                            backgroundColor: 'rgba(46, 204, 113, 0.6)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#95A5A6'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // График групп (пирог)
+            if (document.getElementById('groupsChart')) {
+                var ctx = document.getElementById('groupsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ПИ-101', 'ИС-202', 'ПО-351', 'РИС-421', 'ИТ-131'],
+                        datasets: [{
+                            data: [28, 25, 23, 22, 30],
+                            backgroundColor: [
+                                'rgba(243, 156, 18, 0.7)',  // Основной оранжевый для админа
+                                'rgba(230, 126, 34, 0.7)',  // Похожая гамма
+                                'rgba(241, 196, 15, 0.7)',  
+                                'rgba(211, 84, 0, 0.7)',
+                                'rgba(248, 196, 113, 0.7)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#141414'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#95A5A6',
+                                    padding: 15
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // График успеваемости по группам (бар)
+            if (document.getElementById('groupPerformanceChart')) {
+                var ctx = document.getElementById('groupPerformanceChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['ПИ-101', 'ИС-202', 'ПО-351', 'РИС-421', 'ИТ-131'],
+                        datasets: [{
+                            label: 'Средний балл (%)',
+                            data: [85, 78, 82, 92, 77],
+                            backgroundColor: 'rgba(243, 156, 18, 0.7)',
+                            borderColor: '#F39C12',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
