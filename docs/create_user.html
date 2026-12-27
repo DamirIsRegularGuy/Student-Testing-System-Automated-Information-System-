@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" class="dark">
-<head><script>window.fetch=()=>Promise.resolve(new Response('{}'));
-function demoNote(){let n=document.createElement('div');n.textContent='Демо: это действие работает только в полной версии';n.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;padding:12px;background:#1a1c23;color:#fff;border-radius:8px;z-index:99999;text-align:center';document.body.appendChild(n);setTimeout(()=>n.remove(),2500)}
-addEventListener('submit',e=>{e.preventDefault();demoNote()},true);
-addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(/^([\w-]+\.html|https?:)/.test(h)||h==='#'||!h)return;e.preventDefault();demoNote()},true);</script>
+<head><script>const PAGE="create_user",ROLE="admin",KEY={"1": ["2"], "2": ["1", "2"], "3": ["select"], "4": ["1024"]}</script><script src="demo.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Добавление пользователя</title>
@@ -602,8 +599,8 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                 
                 <div class="nav-section">
                     <div class="nav-section-title">Тестирование</div>
-                    <a href="test_create.html" ><i class="fa-solid fa-file-circle-plus"></i> Создание тестов</a>
-                    <a href="select_test.html" ><i class="fa-solid fa-cogs"></i> Прохождение тестов</a>
+                    <a href="test_create-admin.html" ><i class="fa-solid fa-file-circle-plus"></i> Создание тестов</a>
+                    <a href="select_test-admin.html" ><i class="fa-solid fa-cogs"></i> Прохождение тестов</a>
                     <a href="performance.html" ><i class="fa-solid fa-chart-line"></i> Аналитика успеваемости</a>
                 </div>
                 
@@ -618,8 +615,8 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                 
                 <div class="nav-section">
                     <div class="nav-section-title">Профиль</div>
-                    <a href="inbox.html" ><i class="fa-solid fa-bell"></i> Центр уведомлений</a>
-                    <a href="profile.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
+                    <a href="inbox-admin.html" ><i class="fa-solid fa-bell"></i> Центр уведомлений</a>
+                    <a href="profile-admin.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
                 </div>
             </nav>
             <a href="index.html" class="sidebar-nav logout-link">
@@ -634,39 +631,39 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
     <div class="form-container">
         <h2>Добавление нового пользователя</h2>
         <form method="POST" action="">
-            
+            <input type="hidden" name="csrfmiddlewaretoken" value="demo">
             
             
             
             <!-- Основные поля пользователя -->
             <div class="form-group">
-                <label for="">Имя пользователя:</label>
-                
+                <label for="id_username">Имя пользователя:</label>
+                <input type="text" name="username" class="form-control">
             </div>
             
             <div class="form-group">
-                <label for="">Имя:</label>
-                
+                <label for="id_first_name">Имя:</label>
+                <input type="text" name="first_name" class="form-control">
             </div>
             
             <div class="form-group">
-                <label for="">Фамилия:</label>
-                
+                <label for="id_last_name">Фамилия:</label>
+                <input type="text" name="last_name" class="form-control">
             </div>
             
             <div class="form-group">
-                <label for="">Email:</label>
-                
+                <label for="id_email">Email:</label>
+                <input type="text" name="email" class="form-control">
             </div>
             
             <div class="form-group">
-                <label for="">Пароль:</label>
-                
+                <label for="id_password">Пароль:</label>
+                <input type="password" name="password" class="form-control">
             </div>
 
             <div class="form-group">
                 <label class="checkbox-label">
-                     Активный статус
+                    <input type="checkbox" name="is_active" class="form-control"> Активный статус
                 </label>
                 <small class="form-text">Отметьте, если аккаунт активен</small>
             </div>
@@ -674,26 +671,26 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
 
             <!-- Выбор типа пользователя -->
             <div class="form-group">
-                <label for="">Тип пользователя:</label>
-                
+                <label for="id_user_type">Тип пользователя:</label>
+                <input type="text" name="user_type" class="form-control">
             </div>
 
             <!-- Поля для администратора -->
             <div id="admin_fields" class="profile-specific">
                 <div class="form-group">
-                    <label for="">Уровень доступа:</label>
-                    
+                    <label for="id_admin_level">Уровень доступа:</label>
+                    <input type="text" name="admin_level" class="form-control">
                     <small class="form-text">Выберите уровень прав (Superadmin, Admin, Moderator)</small>
                 </div>
                 
                 <div class="form-group">
-                    <label for="">Права доступа (JSON):</label>
+                    <label for="id_permissions">Права доступа (JSON):</label>
                     <textarea name="permissions" id="id_permissions" class="form-control" rows="3">{}</textarea>
                     <small class="form-text">Введите JSON-структуру специальных прав. Пример: {"can_edit": true, "can_delete": false}</small>
                 </div>
                 
                 <div class="form-group">
-                    <label for="">Примечания:</label>
+                    <label for="id_notes">Примечания:</label>
                     <textarea name="notes" id="id_notes" class="form-control" rows="2"></textarea>
                     <small class="form-text">Дополнительная информация об администраторе</small>
                 </div>
@@ -702,56 +699,56 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
             <!-- Поля для преподавателя -->
             <div id="teacher_fields" class="profile-specific">
                 <div class="form-group">
-                    <label for="">ID преподавателя:</label>
-                    
+                    <label for="id_teacher_id">ID преподавателя:</label>
+                    <input type="text" name="teacher_id" class="form-control">
                 </div>
                 <div class="form-group">
-                    <label for="">Кафедра:</label>
-                    
+                    <label for="id_department">Кафедра:</label>
+                    <input type="text" name="department" class="form-control">
                 </div>
                 <div class="form-group">
-                    <label for="">Должность:</label>
-                    
+                    <label for="id_position">Должность:</label>
+                    <input type="text" name="position" class="form-control">
                 </div>
                 <div class="form-group">
-                    <label for="">Учёная степень:</label>
-                    
+                    <label for="id_degree">Учёная степень:</label>
+                    <input type="text" name="degree" class="form-control">
                 </div>
                             <!-- Общие поля -->
                 <div class="form-group">
-                    <label for="">Дата рождения:</label>
-                    
+                    <label for="id_birth_dt">Дата рождения:</label>
+                    <input type="text" name="birth_dt" class="form-control">
                 </div>
                 
                 <div class="form-group">
-                    <label for="">URL фото:</label>
-                    
+                    <label for="id_foto_url">URL фото:</label>
+                    <input type="text" name="foto_url" class="form-control">
                 </div>
             </div>
 
             <!-- Поля для студента -->
             <div id="student_fields" class="profile-specific">
                 <div class="form-group">
-                    <label for="">ID студента:</label>
-                    
+                    <label for="id_student_id">ID студента:</label>
+                    <input type="text" name="student_id" class="form-control">
                 </div>
                 <div class="form-group">
-                    <label for="">Группа:</label>
-                    
+                    <label for="id_group">Группа:</label>
+                    <input type="text" name="group" class="form-control">
                 </div>
                 <div class="form-group">
-                    <label for="">Год обучения:</label>
-                    
+                    <label for="id_year">Год обучения:</label>
+                    <input type="text" name="year" class="form-control">
                 </div>
                 <!-- Общие поля -->
                 <div class="form-group">
-                    <label for="">Дата рождения:</label>
-                    
+                    <label for="id_birth_dt">Дата рождения:</label>
+                    <input type="text" name="birth_dt" class="form-control">
                 </div>
                 
                 <div class="form-group">
-                    <label for="">URL фото:</label>
-                    
+                    <label for="id_foto_url">URL фото:</label>
+                    <input type="text" name="foto_url" class="form-control">
                 </div>
             </div>
 

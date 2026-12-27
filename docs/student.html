@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" class="dark">
-<head><script>window.fetch=()=>Promise.resolve(new Response('{}'));
-function demoNote(){let n=document.createElement('div');n.textContent='Демо: это действие работает только в полной версии';n.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;padding:12px;background:#1a1c23;color:#fff;border-radius:8px;z-index:99999;text-align:center';document.body.appendChild(n);setTimeout(()=>n.remove(),2500)}
-addEventListener('submit',e=>{e.preventDefault();demoNote()},true);
-addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(/^([\w-]+\.html|https?:)/.test(h)||h==='#'||!h)return;e.preventDefault();demoNote()},true);</script>
+<head><script>const PAGE="student",ROLE="student",KEY={"1": ["2"], "2": ["1", "2"], "3": ["select"], "4": ["1024"]}</script><script src="demo.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Portal</title>
@@ -358,14 +355,14 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                     <div class="nav-section">
                         <div class="nav-section-title">Обучение</div>
                         <a href="student.html" ><i class="fa-solid fa-gauge-high"></i> Панель управления</a>
-                        <a href="select_test.html" ><i class="fa-solid fa-clipboard-list"></i> Доступные тесты</a>
+                        <a href="select_test-student.html" ><i class="fa-solid fa-clipboard-list"></i> Доступные тесты</a>
                         <a href="student_results.html" ><i class="fa-solid fa-chart-simple"></i> Результаты</a>
                     </div>
                     
                     <div class="nav-section">
                         <div class="nav-section-title">Профиль</div>
-                        <a href="inbox.html" ><i class="fa-solid fa-bell"></i> Уведомления</a>
-                        <a href="profile.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
+                        <a href="inbox-student.html" ><i class="fa-solid fa-bell"></i> Уведомления</a>
+                        <a href="profile-student.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
                         <a href="student_help.html" ><i class="fa-solid fa-circle-question"></i> Помощь</a>
                     </div>
                 </nav>
@@ -728,7 +725,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                                         </td>
                                         <td style="text-align: center;">20.05.2026</td>
                                         <td style="text-align: center;">
-                                            <a href="test_results.html" class="btn">Детали</a>
+                                            <a href="test_results-student.html" class="btn">Детали</a>
                                         </td>
                                     </tr>
                                 
@@ -741,7 +738,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                                         </td>
                                         <td style="text-align: center;">20.05.2026</td>
                                         <td style="text-align: center;">
-                                            <a href="test_results.html" class="btn">Детали</a>
+                                            <a href="test_results-student.html" class="btn">Детали</a>
                                         </td>
                                     </tr>
                                 
@@ -754,7 +751,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                                         </td>
                                         <td style="text-align: center;">20.05.2026</td>
                                         <td style="text-align: center;">
-                                            <a href="test_results.html" class="btn">Детали</a>
+                                            <a href="test_results-student.html" class="btn">Детали</a>
                                         </td>
                                     </tr>
                                 
@@ -784,7 +781,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                                         <td>Численные методы: основы</td>
                                         <td style="text-align: center;">Численные методы</td>
                                         <td style="text-align: center;">
-                                            <a href="answer_test.html" class="btn">Начать</a>
+                                            <a href="answer_test-student.html" class="btn">Начать</a>
                                         </td>
                                     </tr>
                                 
@@ -792,7 +789,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                                         <td>Базы данных</td>
                                         <td style="text-align: center;">Численные методы</td>
                                         <td style="text-align: center;">
-                                            <a href="answer_test.html" class="btn">Начать</a>
+                                            <a href="answer_test-student.html" class="btn">Начать</a>
                                         </td>
                                     </tr>
                                 
@@ -800,7 +797,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                                         <td>Линейная алгебра</td>
                                         <td style="text-align: center;">Численные методы</td>
                                         <td style="text-align: center;">
-                                            <a href="answer_test.html" class="btn">Начать</a>
+                                            <a href="answer_test-student.html" class="btn">Начать</a>
                                         </td>
                                     </tr>
                                 
@@ -828,7 +825,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                         </div>
                     </div>
                     <div style="text-align: center;">
-                        <a href="profile.html" class="btn">Редактировать профиль</a>
+                        <a href="profile-student.html" class="btn">Редактировать профиль</a>
                     </div>
                 </div>
             </div>

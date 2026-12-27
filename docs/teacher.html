@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" class="dark">
-<head><script>window.fetch=()=>Promise.resolve(new Response('{}'));
-function demoNote(){let n=document.createElement('div');n.textContent='Демо: это действие работает только в полной версии';n.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;padding:12px;background:#1a1c23;color:#fff;border-radius:8px;z-index:99999;text-align:center';document.body.appendChild(n);setTimeout(()=>n.remove(),2500)}
-addEventListener('submit',e=>{e.preventDefault();demoNote()},true);
-addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(/^([\w-]+\.html|https?:)/.test(h)||h==='#'||!h)return;e.preventDefault();demoNote()},true);</script>
+<head><script>const PAGE="teacher",ROLE="teacher",KEY={"1": ["2"], "2": ["1", "2"], "3": ["select"], "4": ["1024"]}</script><script src="demo.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Панель преподавателя</title>
@@ -392,8 +389,8 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                     <div class="nav-section">
                         <div class="nav-section-title">Основное</div>
                         <a href="teacher.html" ><i class="fa-solid fa-gauge-high"></i> Панель управления</a>
-                        <a href="test_create.html" ><i class="fa-solid fa-file-circle-plus"></i> Управление тестами</a>
-                        <a href="select_test.html" ><i class="fa-solid fa-clipboard-check"></i> Прохождение теста</a>
+                        <a href="test_create-teacher.html" ><i class="fa-solid fa-file-circle-plus"></i> Управление тестами</a>
+                        <a href="select_test-teacher.html" ><i class="fa-solid fa-clipboard-check"></i> Прохождение теста</a>
                     </div>
                     
                     <div class="nav-section">
@@ -407,12 +404,12 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                     <div class="nav-section">
                         <div class="nav-section-title">Управление</div>
                         <a href="group_list.html" ><i class="fa-solid fa-users"></i> Группы</a>
-                        <a href="inbox.html" ><i class="fa-solid fa-bell"></i> Уведомления</a>
+                        <a href="inbox-teacher.html" ><i class="fa-solid fa-bell"></i> Уведомления</a>
                     </div>
                     
                     <div class="nav-section">
                         <div class="nav-section-title">Профиль</div>
-                        <a href="profile.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
+                        <a href="profile-teacher.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
                         <a href="teacher_help.html" ><i class="fa-solid fa-circle-question"></i> Помощь</a>
                     </div>
                 </nav>
@@ -497,7 +494,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                                             </span>
                                         </div>
                                     </div>
-                                    <a href="test_statistics.html" class="btn-action">
+                                    <a href="test_statistics-teacher.html" class="btn-action">
                                         <i class="fa-solid fa-chart-line"></i>
                                     </a>
                                 </div>
@@ -517,7 +514,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                                             </span>
                                         </div>
                                     </div>
-                                    <a href="test_statistics.html" class="btn-action">
+                                    <a href="test_statistics-teacher.html" class="btn-action">
                                         <i class="fa-solid fa-chart-line"></i>
                                     </a>
                                 </div>
@@ -537,7 +534,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                                             </span>
                                         </div>
                                     </div>
-                                    <a href="test_statistics.html" class="btn-action">
+                                    <a href="test_statistics-teacher.html" class="btn-action">
                                         <i class="fa-solid fa-chart-line"></i>
                                     </a>
                                 </div>
@@ -629,7 +626,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                         </div>
                     </div>
                     <div class="panel-actions">
-                        <a href="profile.html" class="btn">Редактировать профиль</a>
+                        <a href="profile-teacher.html" class="btn">Редактировать профиль</a>
                     </div>
                 </div>
             </div>
@@ -666,7 +663,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                 </div>
                 <div class="panel-content">
                     <div class="quick-actions">
-                        <a href="test_create.html" class="action-button">
+                        <a href="test_create-teacher.html" class="action-button">
                             <i class="fa-solid fa-plus"></i>
                             <span>Создать тест</span>
                         </a>
@@ -674,11 +671,11 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                             <i class="fa-solid fa-users"></i>
                             <span>Список групп</span>
                         </a>
-                        <a href="inbox.html" class="action-button">
+                        <a href="inbox-teacher.html" class="action-button">
                             <i class="fa-solid fa-envelope"></i>
                             <span>Сообщения</span>
                         </a>
-                        <a href="select_test.html" class="action-button">
+                        <a href="select_test-teacher.html" class="action-button">
                             <i class="fa-solid fa-pencil"></i>
                             <span>Пройти тест</span>
                         </a>

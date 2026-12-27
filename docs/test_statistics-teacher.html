@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head><script>const PAGE="test_statistics",ROLE="teacher",KEY={"1": ["2"], "2": ["1", "2"], "3": ["select"], "4": ["1024"]}</script><script src="demo.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    
+    <!-- Подключение Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Подключение Chart.js для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #141414; /* Темный фон */
+            color: #FFFFFF; /* Белый текст для контраста */
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #1A1C23; /* Более темный и современный фон */
+            color: #95A5A6; /* Светло-серый */
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495E;
+        }
+        
+        .teacher-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #27AE60, #2ECC71);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            padding: 20px;
+            flex-direction: column;
+        }
+        
+        .nav-section {
+            margin-bottom: 20px;
+        }
+        
+        .nav-section-title {
+            color: #6C7883;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 15px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            color: #95A5A6;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            transition: all 0.3s;
+            font-size: 16px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .sidebar-nav a i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-nav a:hover {
+            color: #2ECC71; /* Зеленый акцент для преподавателей */
+            background: rgba(46, 204, 113, 0.1);
+            transform: translateX(3px);
+        }
+        
+        .active-link {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ECC71 !important;
+            font-weight: 600;
+        }
+        
+        .active-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(to bottom, #2ECC71, #27AE60);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .logout-link {
+            background: none;
+            border-top: 1px solid #34495E;
+            margin-top: auto;
+            padding: 15px;
+            color: #D9534F !important; /* Темно-красный */
+            font-weight: bold;
+        }
+
+        .logout-link:hover {
+            color: #C0392B !important;
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        /* Стили карточек и форм */
+        .card {
+            background-color: #212830;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2, .card h3 {
+            color: #2ECC71;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card h2 i, .card h3 i {
+            margin-right: 10px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .test-metric {
+            background: #1E2429;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .test-metric:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .test-metric .metric-title {
+            font-size: 16px;
+            color: #95A5A6;
+            margin-bottom: 10px;
+        }
+        
+        .test-metric .metric-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2ECC71;
+            margin-bottom: 10px;
+        }
+        
+        .test-metric .metric-change {
+            font-size: 14px;
+            color: #95A5A6;
+        }
+        
+        .test-metric .metric-change.positive {
+            color: #2ECC71;
+        }
+        
+        .test-metric .metric-change.negative {
+            color: #E74C3C;
+        }
+        
+        .groups-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .groups-table th, .groups-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .groups-table th {
+            font-weight: 600;
+            color: #95A5A6;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .groups-table tbody tr {
+            transition: background 0.3s;
+        }
+        
+        .groups-table tbody tr:hover {
+            background: rgba(46, 204, 113, 0.05);
+        }
+        
+        .groups-table td {
+            vertical-align: middle;
+        }
+        
+        .groups-table .group-name {
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .groups-table .group-meta {
+            font-size: 14px;
+            color: #95A5A6;
+        }
+        
+        .groups-table .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ECC71;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .groups-table .btn-small:hover {
+            background: rgba(46, 204, 113, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .recent-tests {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .recent-test-item {
+            display: flex;
+            align-items: center;
+            background: rgba(46, 204, 113, 0.08);
+            padding: 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .recent-test-item:hover {
+            transform: translateY(-3px);
+            background: rgba(46, 204, 113, 0.12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .recent-test-item .test-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            background: rgba(46, 204, 113, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: #2ECC71;
+            font-size: 20px;
+        }
+        
+        .recent-test-item .test-info {
+            flex-grow: 1;
+        }
+        
+        .recent-test-item .test-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .recent-test-item .test-meta {
+            display: flex;
+            color: #95A5A6;
+            font-size: 14px;
+            gap: 15px;
+        }
+        
+        .recent-test-item .test-stats {
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+        }
+        
+        .recent-test-item .test-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-right: 20px;
+        }
+        
+        .recent-test-item .test-stat:last-child {
+            margin-right: 0;
+        }
+        
+        .recent-test-item .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2ECC71;
+        }
+        
+        .recent-test-item .stat-label {
+            font-size: 12px;
+            color: #95A5A6;
+        }
+
+        input, select, textarea {
+            background-color: rgba(255, 255, 255, 0.07);
+            border: 1px solid #34495E;
+            border-radius: 5px;
+            padding: 8px 12px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2ECC71;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
+        }
+
+        .btn {
+            background-color: #2ECC71;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 5px;
+            padding: 8px 16px;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #27AE60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="role-admin">
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div>
+                <div class="sidebar-header">
+                    <h2>Добро пожаловать</h2>
+                    <div>Борис Примеров</div>
+                    <div class="teacher-badge">Преподаватель</div>
+                </div>
+                <nav class="sidebar-nav">
+                    <div class="nav-section">
+                        <div class="nav-section-title">Основное</div>
+                        <a href="teacher.html" ><i class="fa-solid fa-gauge-high"></i> Панель управления</a>
+                        <a href="test_create-teacher.html" ><i class="fa-solid fa-file-circle-plus"></i> Управление тестами</a>
+                        <a href="select_test-teacher.html" ><i class="fa-solid fa-clipboard-check"></i> Прохождение теста</a>
+                    </div>
+                    
+                    <div class="nav-section">
+                        <div class="nav-section-title">Аналитика</div>
+                        <a href="#demo" ><i class="fa-solid fa-chart-bar"></i> Просмотр результатов</a>
+                        <a href="teacher_analytics.html" ><i class="fa-solid fa-chart-pie"></i> Анализ статистики</a>
+                        <a href="#demo" ><i class="fa-solid fa-user-edit"></i> Проверка открытых вопросов</a>
+                        <a href="teacher_archive.html" ><i class="fa-solid fa-archive"></i> Архив тестов</a>
+                    </div>
+                    
+                    <div class="nav-section">
+                        <div class="nav-section-title">Управление</div>
+                        <a href="group_list.html" ><i class="fa-solid fa-users"></i> Группы</a>
+                        <a href="inbox-teacher.html" ><i class="fa-solid fa-bell"></i> Уведомления</a>
+                    </div>
+                    
+                    <div class="nav-section">
+                        <div class="nav-section-title">Профиль</div>
+                        <a href="profile-teacher.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
+                        <a href="teacher_help.html" ><i class="fa-solid fa-circle-question"></i> Помощь</a>
+                    </div>
+                </nav>
+            </div>
+            <a href="index.html" class="sidebar-nav logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i> Выйти
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            
+<div class="role-teacher">
+    
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* 2024 Modern Color Scheme */
+    --primary: var(--student-primary);
+    --primary-light: var(--student-primary-hover); 
+    --primary-dark: var(--student-primary);
+    --secondary: #10B981;
+    --secondary-light: #34D399;
+    --secondary-dark: #059669;
+    --accent: #F43F5E;
+    --accent-light: #FB7185;
+    --accent-dark: #E11D48;
+    --neutral-50: #FAFAFA;
+    --neutral-100: #F5F5F5;
+    --neutral-200: #E5E5E5;
+    --neutral-300: #D4D4D4;
+    --neutral-400: #A3A3A3;
+    --neutral-500: #737373;
+    --neutral-600: #525252;
+    --neutral-700: #404040;
+    --neutral-800: #262626;
+    --neutral-900: #171717;
+    --neutral-950: #0a0a0a;
+    --surface: #FFFFFF;
+    --surface-dark: #171717;
+  }
+  
+  /* Тема преподавателя */
+  .teacher-theme {
+    --primary: var(--teacher-primary);
+    --primary-light: var(--teacher-primary-hover); 
+    --primary-dark: var(--teacher-primary);
+    --primary-rgb: var(--teacher-primary-rgb);
+  }
+  
+  /* Тема администратора */
+  .admin-theme {
+    --primary: var(--student-primary);
+    --primary-light: var(--student-primary-hover); 
+    --primary-dark: var(--student-primary);
+    --primary-rgb: var(--student-primary-rgb);
+  }
+  
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  /* Modern Glass Effect */
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .dark .glass {
+    background: rgba(23, 23, 23, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Modern Card Style */
+  .neo-card {
+    background: var(--surface);
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    overflow: hidden;
+  }
+  .dark .neo-card {
+    background: var(--surface-dark);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  }
+  .neo-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  }
+  .dark .neo-card:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Flat Progress Bar */
+  .progress-bar {
+    height: 6px;
+    border-radius: 6px;
+    background: var(--neutral-200);
+    overflow: hidden;
+  }
+  .dark .progress-bar {
+    background: var(--neutral-800);
+  }
+  .progress-value {
+    height: 100%;
+    border-radius: 6px;
+  }
+
+  /* Stats Card */
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .dark .stat-card {
+    background: var(--surface-dark);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  }
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  }
+  .dark .stat-card:hover {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+  .stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    color: white;
+  }
+  .stat-value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--neutral-500);
+  }
+  .dark .stat-label {
+    color: var(--neutral-400);
+  }
+
+  /* Modern Table Styles */
+  .modern-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .modern-table th {
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    color: var(--neutral-500);
+    background: var(--neutral-50);
+    border-bottom: 1px solid var(--neutral-200);
+  }
+  .dark .modern-table th {
+    color: var(--neutral-300);
+    background: var(--neutral-900);
+    border-bottom: 1px solid var(--neutral-800);
+  }
+  .modern-table td {
+    padding: 1rem 1.5rem;
+    color: var(--neutral-700);
+    border-bottom: 1px solid var(--neutral-200);
+    vertical-align: middle;
+  }
+  .dark .modern-table td {
+    color: var(--neutral-300);
+    border-bottom: 1px solid var(--neutral-800);
+  }
+  .modern-table tr:last-child td {
+    border-bottom: none;
+  }
+  .modern-table tr:hover td {
+    background: var(--neutral-50);
+  }
+  .dark .modern-table tr:hover td {
+    background: var(--neutral-900);
+  }
+
+  /* Tabs */
+  .neo-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--neutral-200);
+    gap: 0.5rem;
+  }
+  .dark .neo-tabs {
+    border-bottom: 1px solid var(--neutral-800);
+  }
+  .neo-tab {
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    color: var(--neutral-500);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .neo-tab:hover {
+    color: var(--primary);
+  }
+  .neo-tab.active {
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+  }
+  
+  /* Tab content visibility */
+  .tab-content {
+    display: none;
+  }
+  .tab-content.active {
+    display: block;
+  }
+  
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+  }
+  .modal-bg.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+  .modal-content {
+    width: 100%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 1rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    padding: 2rem;
+    transform: translateY(20px);
+    transition: all 0.3s;
+  }
+  .dark .modal-content {
+    background: var(--surface-dark);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+  .modal-bg.visible .modal-content {
+    transform: translateY(0);
+  }
+  
+  /* Chart Container */
+  .chart-container {
+    width: 100%;
+    height: 220px;
+    min-height: 220px;
+    max-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .chart-container canvas {
+    width: 100% !important;
+    height: 220px !important;
+    max-height: 220px !important;
+  }
+  
+  /* Button */
+  .neo-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1.25rem;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .neo-button.primary {
+    background: var(--primary);
+    color: white;
+  }
+  .neo-button.primary:hover {
+    background: var(--primary-dark);
+  }
+  .neo-button.secondary {
+    background: var(--secondary);
+    color: white;
+  }
+  .neo-button.secondary:hover {
+    background: var(--secondary-dark);
+  }
+  .neo-button.outline {
+    border: 1px solid var(--neutral-300);
+    color: var(--neutral-700);
+  }
+  .neo-button.outline:hover {
+    background: var(--neutral-100);
+  }
+  .dark .neo-button.outline {
+    border: 1px solid var(--neutral-700);
+    color: var(--neutral-300);
+  }
+  .dark .neo-button.outline:hover {
+    background: var(--neutral-800);
+  }
+</style>
+
+<div class="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-950 dark:to-neutral-900 px-4 py-8 md:px-8 md:py-12 teacher-theme">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Заголовок -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+      <div>
+        <h1 class="text-4xl font-bold text-primary text-[var(--primary)]">Статистика теста</h1>
+        <h2 class="text-2xl font-semibold text-neutral-800 dark:text-neutral-200 mt-1">Численные методы: основы</h2>
+        <p class="text-neutral-600 dark:text-neutral-400 mt-1"></p>
+      </div>
+      <div class="flex flex-row gap-2 mt-4 md:mt-0">
+        <a href="select_test-teacher.html" class="neo-button primary">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          К списку тестов
+        </a>
+      </div>
+    </div>
+
+    <!-- Карточки статистики -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="stat-card">
+        <div class="stat-icon" style="background-color: var(--primary);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <div class="stat-value"></div>
+        <div class="stat-label">Всего попыток</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background-color: var(--secondary);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+        <div class="stat-value">0.0%</div>
+        <div class="stat-label">Средний балл</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background-color: var(--accent);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="stat-value">0.0%</div>
+        <div class="stat-label">Процент успешных</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background-color: var(--neutral-500);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
+        <div class="stat-value">0</div>
+        <div class="stat-label">Уникальных студентов</div>
+      </div>
+    </div>
+
+    <!-- Графики статистики -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="neo-card p-5">
+        <h3 class="text-lg font-semibold text-neutral-800 dark:text-neutral-200 mb-4 text-center">Динамика прогресса</h3>
+        <div class="chart-container">
+          <canvas id="progressChart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="neo-card p-5">
+        <h3 class="text-lg font-semibold text-neutral-800 dark:text-neutral-200 mb-4 text-center">Распределение попыток</h3>
+        <div class="chart-container">
+          <canvas id="attemptsChart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="neo-card p-5">
+        <h3 class="text-lg font-semibold text-neutral-800 dark:text-neutral-200 mb-4 text-center">Корректность ответов</h3>
+        <div class="chart-container">
+          <canvas id="errorPieChart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="neo-card p-5">
+        <h3 class="text-lg font-semibold text-neutral-800 dark:text-neutral-200 mb-4 text-center">Время выполнения</h3>
+        <div class="chart-container">
+          <canvas id="timeChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="neo-card mb-8">
+      <div class="neo-tabs">
+        <button type="button" id="summaryTab" class="neo-tab active">Общая статистика</button>
+        <button type="button" id="studentsTab" class="neo-tab">Статистика по студентам</button>
+        <button type="button" id="questionsTab" class="neo-tab">Статистика по вопросам</button>
+      </div>
+    </div>
+
+    <!-- Содержимое вкладок -->
+    <div id="summaryContent" class="tab-content active">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Общие показатели -->
+        <div class="neo-card p-6">
+          <h3 class="text-xl font-semibold text-neutral-800 dark:text-neutral-200 mb-6">Общие показатели</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Всего попыток</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200"></span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Средний балл</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Процент успешных</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Средний балл (первая попытка)</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Средний балл (последняя попытка)</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Процент успешных (первая попытка)</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Процент успешных (последняя попытка)</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Количество вопросов</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Уникальных студентов</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Средний прогресс</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Процент улучшивших результат</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Процент сдавших с первой попытки</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Среднее количество попыток</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Минимум попыток</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200"></span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Максимум попыток</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200"></span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Среднее время прохождения</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">14 мин</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Минимальное время прохождения</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200"></span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Максимальное время прохождения</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200"></span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Самый быстрый студент</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">
+                
+                  Нет данных
+                
+              </span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Лучший результат</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Средний процент ошибок</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="text-neutral-600 dark:text-neutral-400">Средний процент частично правильных</span>
+              <span class="font-semibold text-neutral-800 dark:text-neutral-200">0.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая колонка с графиками и сложностью вопросов -->
+        <div class="md:col-span-2 flex flex-col gap-6">
+          <!-- График распределения оценок -->
+          <div class="neo-card p-6">
+            <h3 class="text-xl font-semibold text-neutral-800 dark:text-neutral-200 mb-4">Распределение результатов</h3>
+            <div class="chart-container mt-4">
+              <canvas id="resultsChart" height="250"></canvas>
+            </div>
+          </div>
+
+          <!-- Сложные и простые вопросы -->
+          <div class="neo-card p-6">
+            <div class="mb-6">
+              <h4 class="text-lg font-semibold text-neutral-800 dark:text-neutral-200 mb-3">Самые сложные вопросы</h4>
+              <ul class="space-y-2">
+                
+                  <li class="text-neutral-500 dark:text-neutral-400">Нет данных</li>
+                
+              </ul>
+            </div>
+            <div>
+              <h4 class="text-lg font-semibold text-neutral-800 dark:text-neutral-200 mb-3">Самые простые вопросы</h4>
+              <ul class="space-y-2">
+                
+                  <li class="text-neutral-500 dark:text-neutral-400">Нет данных</li>
+                
+              </ul>
+            </div>
+          </div>
+
+          <!-- Статистика по группам -->
+          
+        </div>
+      </div>
+    </div>
+
+    <!-- Статистика по студентам -->
+    <div id="studentsContent" class="tab-content">
+      <div class="neo-card p-6">
+        <h3 class="text-xl font-semibold text-neutral-800 dark:text-neutral-200 mb-6">Результаты студентов</h3>
+        
+        <div class="overflow-x-auto">
+          <table class="modern-table w-full">
+            <thead>
+              <tr>
+                <th>Студент</th>
+                <th>Лучший результат</th>
+                <th>Последний результат</th>
+                <th>Попытки</th>
+                <th>Время</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td colspan="5" class="text-center text-neutral-500">
+                  Нет данных о прохождении теста студентами.
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Модальное окно с детальной информацией -->
+      <div id="studentDetailsModal" class="modal-bg">
+        <div class="modal-content">
+          <div class="flex justify-between items-center mb-4">
+            <h3 id="modalStudentName" class="text-2xl font-semibold text-neutral-800 dark:text-neutral-200">Детальная информация</h3>
+            <button id="closeModalBtn" class="p-2 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          
+          <div class="mb-6">
+            <label for="attemptSelect" class="block mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">Выберите попытку:</label>
+            <select id="attemptSelect" class="w-full p-2 border border-neutral-300 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200"></select>
+          </div>
+          
+          <div id="studentDetailsContent" class="mt-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Статистика по вопросам -->
+    <div id="questionsContent" class="tab-content">
+      <div class="neo-card p-6">
+        <h3 class="text-xl font-semibold text-neutral-800 dark:text-neutral-200 mb-6">Статистика по вопросам</h3>
+        
+        <div class="overflow-x-auto">
+          <table class="modern-table w-full">
+            <thead>
+              <tr>
+                <th width="50">№</th>
+                <th>Вопрос</th>
+                <th>Тип</th>
+                <th width="100">Ответов</th>
+                <th width="200">Корректность</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td colspan="5" class="text-center text-neutral-500">
+                  Нет данных о вопросах теста.
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Обработка вкладок
+    const tabs = {
+      'summaryTab': 'summaryContent',
+      'studentsTab': 'studentsContent',
+      'questionsTab': 'questionsContent'
+    };
+    
+    for (const tabId in tabs) {
+      document.getElementById(tabId).addEventListener('click', function() {
+        // Скрываем все вкладки и удаляем активный класс у кнопок
+        Object.values(tabs).forEach(contentId => {
+          document.getElementById(contentId).classList.remove('active');
+        });
+        Object.keys(tabs).forEach(btnId => {
+          document.getElementById(btnId).classList.remove('active');
+        });
+        
+        // Показываем выбранную вкладку и делаем кнопку активной
+        document.getElementById(tabs[tabId]).classList.add('active');
+        this.classList.add('active');
+      });
+    }
+    
+    // Данные для графиков
+    const results = JSON.parse('[]');
+    const studentsData = JSON.parse('[]');
+    
+    // График распределения результатов
+    const createResultsChart = () => {
+      const ctx = document.getElementById('resultsChart').getContext('2d');
+      if (!ctx) return;
+      
+      // Создание бакетов для распределения результатов
+      const buckets = {
+        '0-20%': 0,
+        '21-40%': 0,
+        '41-60%': 0,
+        '61-80%': 0,
+        '81-100%': 0
+      };
+      
+      for (const percentage of results) {
+        if (percentage <= 20) buckets['0-20%']++;
+        else if (percentage <= 40) buckets['21-40%']++;
+        else if (percentage <= 60) buckets['41-60%']++;
+        else if (percentage <= 80) buckets['61-80%']++;
+        else buckets['81-100%']++;
+      }
+      
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(buckets),
+          datasets: [{
+            label: 'Количество студентов',
+            data: Object.values(buckets),
+            backgroundColor: [
+              'rgba(239, 68, 68, 0.7)',
+              'rgba(245, 158, 11, 0.7)',
+              'rgba(249, 215, 47, 0.7)', 
+              'rgba(16, 185, 129, 0.7)',
+              'rgba(59, 130, 246, 0.7)'
+            ],
+            borderColor: [
+              'rgb(239, 68, 68)',
+              'rgb(245, 158, 11)',
+              'rgb(249, 215, 47)',
+              'rgb(16, 185, 129)',
+              'rgb(59, 130, 246)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1,
+                precision: 0
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+    };
+    
+    // График динамики прогресса
+    const createProgressChart = () => {
+      const ctx = document.getElementById('progressChart').getContext('2d');
+      if (!ctx || !studentsData || !studentsData.length) return;
+      
+      const progressLabels = [];
+      const progressData = [];
+      
+      const maxAttempts = Math.max(...studentsData.map(s => s.allAttempts.length));
+      for (let i = 1; i <= maxAttempts; i++) {
+        let sum = 0, count = 0;
+        studentsData.forEach(s => {
+          const att = s.allAttempts.find(a => a.attemptNumber === i);
+          if (att) { sum += att.percentage; count++; }
+        });
+        progressLabels.push('Попытка ' + i);
+        progressData.push(count ? (sum / count) : 0);
+      }
+      
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: progressLabels,
+          datasets: [{
+            label: 'Средний балл (%)',
+            data: progressData,
+            borderColor: 'rgb(99, 102, 241)',
+            backgroundColor: 'rgba(99, 102, 241, 0.2)',
+            fill: true,
+            tension: 0.2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { 
+            y: { 
+              beginAtZero: true, 
+              ticks: { stepSize: 10 } 
+            } 
+          }
+        }
+      });
+    };
+    
+    // График распределения попыток
+    const createAttemptsChart = () => {
+      const ctx = document.getElementById('attemptsChart').getContext('2d');
+      if (!ctx || !studentsData || !studentsData.length) return;
+      
+      const attemptsBuckets = {};
+      studentsData.forEach(s => {
+        const n = s.allAttempts.length;
+        attemptsBuckets[n] = (attemptsBuckets[n] || 0) + 1;
+      });
+      
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(attemptsBuckets).map(n => n + ' попыток'),
+          datasets: [{
+            label: 'Студентов',
+            data: Object.values(attemptsBuckets),
+            backgroundColor: 'rgb(16, 185, 129)'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { 
+            y: { 
+              beginAtZero: true, 
+              ticks: { 
+                stepSize: 1, 
+                precision: 0 
+              } 
+            } 
+          }
+        }
+      });
+    };
+    
+    // Круговая диаграмма ошибок
+    const createErrorPieChart = () => {
+      const ctx = document.getElementById('errorPieChart').getContext('2d');
+      if (!ctx) return;
+      
+      const avgWrong = parseFloat("0.00") / 100;
+      const avgPartial = parseFloat("0.00") / 100;
+      const avgCorrect = 1 - avgWrong - avgPartial;
+      
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Правильно', 'Ошибки', 'Частично правильно'],
+          datasets: [{
+            data: [avgCorrect, avgWrong, avgPartial],
+            backgroundColor: ['rgb(16, 185, 129)', 'rgb(239, 68, 68)', 'rgb(245, 158, 11)']
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }
+      });
+    };
+    
+    // График времени выполнения
+    function createTimeChart() {
+      const ctx = document.getElementById('timeChart').getContext('2d');
+      if (!ctx || !studentsData || !studentsData.length) return;
+      
+      const timeLabels = [];
+      const timeData = [];
+      
+      const maxAttempts = Math.max(...studentsData.map(s => s.allAttempts.length));
+      for (let i = 1; i <= maxAttempts; i++) {
+        let sum = 0, count = 0;
+        studentsData.forEach(s => {
+          const att = s.allAttempts.find(a => a.attemptNumber === i);
+          if (att && att.duration && att.duration !== 'Нет данных') {
+            // Извлекаем числовое значение из строки времени (примерно)
+            const timeStr = att.duration;
+            let minutes = 0;
+            
+            if (timeStr.includes('ч')) {
+              // Формат "X ч Y мин Z сек"
+              const hours = parseInt(timeStr.split('ч')[0].trim());
+              const minPart = timeStr.split('ч')[1].split('мин')[0].trim();
+              minutes = hours * 60 + parseInt(minPart);
+            } else {
+              // Формат "X мин Y сек"
+              minutes = parseInt(timeStr.split('мин')[0].trim());
+            }
+            
+            if (!isNaN(minutes)) {
+              sum += minutes;
+              count++;
+            }
+          }
+        });
+        timeLabels.push('Попытка ' + i);
+        timeData.push(count ? (sum / count) : 0);
+      }
+      
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: timeLabels,
+          datasets: [{
+            label: 'Среднее время (мин)',
+            data: timeData,
+            borderColor: 'rgb(244, 63, 94)', // accent color
+            backgroundColor: 'rgba(244, 63, 94, 0.2)',
+            fill: true,
+            tension: 0.2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { 
+            y: { 
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Минуты'
+              }
+            } 
+          }
+        }
+      });
+    }
+    
+    // Инициализация всех графиков
+    createResultsChart();
+    createProgressChart();
+    createAttemptsChart();
+    createErrorPieChart();
+    createTimeChart();
+    
+    // Обработка модального окна
+    const modal = document.getElementById('studentDetailsModal');
+    const closeBtn = document.getElementById('closeModalBtn');
+    
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function() {
+        modal.classList.remove('visible');
+      });
+    }
+    
+    window.addEventListener('click', function(event) {
+      if (event.target === modal) {
+        modal.classList.remove('visible');
+      }
+    });
+    
+    // Функция отображения деталей студента
+    window.showStudentDetails = function(username) {
+      const student = studentsData.find(s => s.username === username);
+      if (!student) return;
+      
+      document.getElementById('modalStudentName').textContent = `${student.name} (${student.username})`;
+      
+      // Заполнение списка попыток
+      const attemptSelect = document.getElementById('attemptSelect');
+      attemptSelect.innerHTML = '';
+      
+      student.allAttempts.forEach(attempt => {
+        const opt = document.createElement('option');
+        opt.value = attempt.attemptNumber;
+        opt.textContent = `Попытка ${attempt.attemptNumber} - ${attempt.completedAt} (${attempt.percentage.toFixed(1)}%)`;
+        attemptSelect.appendChild(opt);
+      });
+      
+      // Показать последнюю попытку по умолчанию
+      const selectedAttempt = student.allAttempts[student.allAttempts.length-1];
+      renderStudentAttempt(selectedAttempt, student);
+      
+      attemptSelect.onchange = function() {
+        const num = parseInt(this.value);
+        const att = student.allAttempts.find(a => a.attemptNumber === num);
+        if (att) renderStudentAttempt(att, student);
+      };
+      
+      // Показать модальное окно
+      modal.classList.add('visible');
+    };
+    
+    // Отрисовка информации о попытке
+    function renderStudentAttempt(attempt, student) {
+      let html = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="neo-card p-4">
+            <div class="text-sm text-neutral-500">Результат попытки:</div>
+            <div class="text-xl font-semibold ${attempt.percentage >= 60 ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}">
+              ${attempt.percentage.toFixed(1)}% (${attempt.status === 'passed' ? 'Пройден' : 'Не пройден'})
+            </div>
+          </div>
+          <div class="neo-card p-4">
+            <div class="text-sm text-neutral-500">Время выполнения:</div>
+            <div class="text-xl font-semibold text-neutral-800 dark:text-neutral-200">${attempt.duration}</div>
+          </div>
+          <div class="neo-card p-4">
+            <div class="text-sm text-neutral-500">Номер попытки:</div>
+            <div class="text-xl font-semibold text-neutral-800 dark:text-neutral-200">${attempt.attemptNumber} из ${student.allAttempts.length}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div class="neo-card p-4">
+            <div class="text-sm text-neutral-500">Начало теста:</div>
+            <div class="text-lg font-semibold text-neutral-800 dark:text-neutral-200">${attempt.startedAt}</div>
+          </div>
+          <div class="neo-card p-4">
+            <div class="text-sm text-neutral-500">Окончание теста:</div>
+            <div class="text-lg font-semibold text-neutral-800 dark:text-neutral-200">${attempt.completedAt}</div>
+          </div>
+        </div>
+        <h4 class="text-xl font-semibold text-neutral-800 dark:text-neutral-200 mb-4">Ответы студента</h4>
+      `;
+      
+      if (attempt.answers && attempt.answers.length > 0) {
+        html += '<div class="space-y-6">';
+        attempt.answers.forEach((answer, index) => {
+          let statusClass, statusText;
+          
+          switch(answer.isCorrect) {
+            case 'correct':
+              statusClass = 'text-green-600 dark:text-green-400';
+              statusText = 'Полностью правильно';
+              break;
+            case 'partial':
+              statusClass = 'text-yellow-600 dark:text-yellow-400';
+              statusText = 'Частично правильно';
+              break;
+            case 'review':
+              statusClass = 'text-blue-600 dark:text-blue-400';
+              statusText = 'Требует проверки';
+              break;
+            default:
+              statusClass = 'text-red-600 dark:text-red-400';
+              statusText = 'Неправильно';
+          }
+          
+          html += `
+            <div class="neo-card p-4">
+              <div class="flex justify-between items-start">
+                <h5 class="text-lg font-semibold text-neutral-800 dark:text-neutral-200">
+                  Вопрос ${index + 1}
+                </h5>
+                <div class="flex flex-col items-end">
+                  <div class="font-semibold ${statusClass}">${statusText}</div>
+                  <div class="text-neutral-600 dark:text-neutral-400">${answer.pointsEarned} из ${answer.maxPoints} баллов</div>
+                </div>
+              </div>
+              <div class="mt-2 text-neutral-600 dark:text-neutral-400 space-y-2">
+                <p>${answer.questionText}</p>
+                <p class="font-medium">Тип вопроса: ${answer.questionType}</p>
+                <p class="font-medium mt-2">Ответ студента: ${answer.studentAnswer}</p>
+              </div>
+            </div>
+          `;
+        });
+        html += '</div>';
+      } else {
+        html += '<p class="text-neutral-500">Нет данных о ответах студента.</p>';
+      }
+      
+      document.getElementById('studentDetailsContent').innerHTML = html;
+    }
+  });
+</script>
+
+
+</div>
+
+        </div>
+    </div>
+    
+    <!-- Скрипты для инициализации графиков -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // График успеваемости студентов по тестам
+            if (document.getElementById('studentsProgressChart')) {
+                var ctx = document.getElementById('studentsProgressChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Сен', 'Окт', 'Ноя', 'Дек', 'Янв', 'Фев', 'Мар'],
+                        datasets: [{
+                            label: 'Средний балл',
+                            data: [68, 72, 75, 79, 76, 82, 85],
+                            backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                            borderColor: '#2ecc71',
+                            borderWidth: 2,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#95A5A6'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                min: 0,
+                                max: 100,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // График распределения оценок
+            if (document.getElementById('testScoresChart')) {
+                var ctx = document.getElementById('testScoresChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['0-20', '21-40', '41-60', '61-80', '81-100'],
+                        datasets: [{
+                            label: 'Количество студентов',
+                            data: [5, 12, 25, 32, 18],
+                            backgroundColor: [
+                                'rgba(231, 76, 60, 0.7)',
+                                'rgba(230, 126, 34, 0.7)',
+                                'rgba(241, 196, 15, 0.7)',
+                                'rgba(46, 204, 113, 0.7)',
+                                'rgba(39, 174, 96, 0.7)'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // График по группам
+            if (document.getElementById('groupsChart')) {
+                var ctx = document.getElementById('groupsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ПИ-101', 'ИС-202', 'ПО-351', 'РИС-421'],
+                        datasets: [{
+                            data: [32, 25, 20, 18],
+                            backgroundColor: [
+                                'rgba(52, 152, 219, 0.7)',
+                                'rgba(155, 89, 182, 0.7)',
+                                'rgba(46, 204, 113, 0.7)',
+                                'rgba(241, 196, 15, 0.7)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#141414'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#95A5A6',
+                                    padding: 15
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

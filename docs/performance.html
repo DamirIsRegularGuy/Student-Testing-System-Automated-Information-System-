@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" class="dark">
-<head><script>window.fetch=()=>Promise.resolve(new Response('{}'));
-function demoNote(){let n=document.createElement('div');n.textContent='Демо: это действие работает только в полной версии';n.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;padding:12px;background:#1a1c23;color:#fff;border-radius:8px;z-index:99999;text-align:center';document.body.appendChild(n);setTimeout(()=>n.remove(),2500)}
-addEventListener('submit',e=>{e.preventDefault();demoNote()},true);
-addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(/^([\w-]+\.html|https?:)/.test(h)||h==='#'||!h)return;e.preventDefault();demoNote()},true);</script>
+<head><script>const PAGE="performance",ROLE="admin",KEY={"1": ["2"], "2": ["1", "2"], "3": ["select"], "4": ["1024"]}</script><script src="demo.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Аналитика успеваемости</title>
@@ -602,8 +599,8 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                 
                 <div class="nav-section">
                     <div class="nav-section-title">Тестирование</div>
-                    <a href="test_create.html" ><i class="fa-solid fa-file-circle-plus"></i> Создание тестов</a>
-                    <a href="select_test.html" ><i class="fa-solid fa-cogs"></i> Прохождение тестов</a>
+                    <a href="test_create-admin.html" ><i class="fa-solid fa-file-circle-plus"></i> Создание тестов</a>
+                    <a href="select_test-admin.html" ><i class="fa-solid fa-cogs"></i> Прохождение тестов</a>
                     <a href="performance.html" ><i class="fa-solid fa-chart-line"></i> Аналитика успеваемости</a>
                 </div>
                 
@@ -618,8 +615,8 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;co
                 
                 <div class="nav-section">
                     <div class="nav-section-title">Профиль</div>
-                    <a href="inbox.html" ><i class="fa-solid fa-bell"></i> Центр уведомлений</a>
-                    <a href="profile.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
+                    <a href="inbox-admin.html" ><i class="fa-solid fa-bell"></i> Центр уведомлений</a>
+                    <a href="profile-admin.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
                 </div>
             </nav>
             <a href="index.html" class="sidebar-nav logout-link">

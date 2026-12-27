@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head><script>const PAGE="answer_test",ROLE="admin",KEY={"1": ["2"], "2": ["1", "2"], "3": ["select"], "4": ["1024"]}</script><script src="demo.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    
+    <!-- Подключение Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Подключение Chart.js для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #141414; /* Темный фон */
+            color: #FFFFFF; /* Белый текст для контраста */
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #1A1C23; /* Более темный и современный фон */
+            color: #95A5A6; /* Светло-серый */
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495E;
+        }
+        
+        .admin-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #FF5F6D, #FFC371);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            padding: 20px;
+            flex-direction: column;
+        }
+        
+        .nav-section {
+            margin-bottom: 20px;
+        }
+        
+        .nav-section-title {
+            color: #6C7883;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 15px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            color: #95A5A6;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            transition: all 0.3s;
+            font-size: 16px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .sidebar-nav a i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-nav a:hover {
+            color: #F39C12; /* Серебристо-золотой акцент */
+            background: rgba(243, 156, 18, 0.1);
+            transform: translateX(3px);
+        }
+        
+        .active-link {
+            background: rgba(243, 156, 18, 0.15);
+            color: #F39C12 !important;
+            font-weight: 600;
+        }
+        
+        .active-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(to bottom, #F39C12, #E67E22);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .logout-link {
+            background: none;
+            border-top: 1px solid #34495E;
+            margin-top: auto;
+            padding: 15px;
+            color: #D9534F !important; /* Темно-красный */
+            font-weight: bold;
+        }
+
+        .logout-link:hover {
+            color: #C0392B !important;
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #1E2429;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-card.users {
+            border-left-color: #3498DB;
+        }
+        
+        .stat-card.tests {
+            border-left-color: #2ECC71;
+        }
+        
+        .stat-card.results {
+            border-left-color: #F39C12;
+        }
+        
+        .stat-card.alerts {
+            border-left-color: #E74C3C;
+        }
+        
+        .stat-card h3 {
+            font-size: 14px;
+            color: #95A5A6;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .stat-card .trend {
+            margin-top: 8px;
+            font-size: 14px;
+        }
+        
+        .trend.up {
+            color: #2ECC71;
+        }
+        
+        .trend.down {
+            color: #E74C3C;
+        }
+        
+        .card {
+            background-color: #212830;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #F39C12;
+            margin-bottom: 15px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card h2 i {
+            margin-right: 10px;
+        }
+        
+        /* Стили для таблицы групп для администратора */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .admin-table th, .admin-table td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .admin-table th {
+            font-weight: 600;
+            color: #95A5A6;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background-color: #1E2429;
+        }
+        
+        .admin-table th.with-checkbox {
+            width: 40px;
+        }
+        
+        .admin-table tbody tr {
+            transition: background 0.3s;
+        }
+        
+        .admin-table tbody tr:hover {
+            background: rgba(243, 156, 18, 0.05);
+        }
+        
+        .admin-table td {
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        
+        .table-checkbox {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 2px solid #95A5A6;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            position: relative;
+            background-color: transparent;
+        }
+        
+        .table-checkbox:checked {
+            background-color: #F39C12;
+            border-color: #F39C12;
+        }
+        
+        .table-checkbox:checked:after {
+            content: '\f00c';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 10px;
+        }
+        
+        .group-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .group-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(45deg, #F39C12, #E67E22);
+            color: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        
+        .group-name {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+        
+        .group-meta {
+            font-size: 12px;
+            color: #95A5A6;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-badge.active {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: #2ECC71;
+        }
+        
+        .status-badge.inactive {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: #E74C3C;
+        }
+        
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            color: #95A5A6;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        
+        .edit-btn:hover {
+            color: #F39C12;
+        }
+        
+        .view-btn:hover {
+            color: #3498DB;
+        }
+        
+        .delete-btn:hover {
+            color: #E74C3C;
+        }
+        
+        .table-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .page-info {
+            color: #95A5A6;
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .pagination-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 1px solid #34495E;
+            color: #95A5A6;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            background: rgba(243, 156, 18, 0.1);
+            color: #F39C12;
+            border-color: #F39C12;
+        }
+        
+        .pagination-btn.active {
+            background: rgba(243, 156, 18, 0.2);
+            color: #F39C12;
+            border-color: #F39C12;
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .group-distribution {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .distribution-item {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: #F39C12;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .subcard-container {
+            margin-top: 20px;
+        }
+        
+        .subcard {
+            background: #1E2429;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subcard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .subcard-header h3 {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .subcard-header h3 i {
+            margin-right: 10px;
+            color: #F39C12;
+        }
+        
+        .subcard-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background-color: #F39C12;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 5px;
+            padding: 8px 12px;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-primary:hover {
+            background-color: #E67E22;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-weight: 600;
+            border-radius: 5px;
+            padding: 8px 12px;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .subcard-body {
+            padding: 0;
+        }
+        
+        .mt-6 {
+            margin-top: 24px;
+        }
+        
+        .mt-8 {
+            margin-top: 32px;
+        }
+        
+        .dashboard-section {
+            margin-top: 30px;
+        }
+        
+        .section-title {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: #F39C12;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        .analytics-card {
+            background: #1E2429;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .analytics-header h4 {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .analytics-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .analytics-body {
+            padding: 20px;
+        }
+    </style>
+</head>
+<body class="role-admin">
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Добро пожаловать</h2>
+                <div>Вера Образцова</div>
+                <div class="admin-badge">Администратор</div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Основное</div>
+                    <a href="#demo" ><i class="fa-solid fa-gauge-high"></i> Панель управления</a>
+                    <a href="users.html" ><i class="fa-solid fa-users"></i> Управление пользователями</a>
+                    <a href="group_list.html" ><i class="fa-solid fa-layer-group"></i> Список групп</a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Тестирование</div>
+                    <a href="test_create-admin.html" ><i class="fa-solid fa-file-circle-plus"></i> Создание тестов</a>
+                    <a href="select_test-admin.html" ><i class="fa-solid fa-cogs"></i> Прохождение тестов</a>
+                    <a href="performance.html" ><i class="fa-solid fa-chart-line"></i> Аналитика успеваемости</a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Система</div>
+                    <a href="statistics.html" ><i class="fa-solid fa-chart-pie"></i> Анализ статистики</a>
+                    <a href="#demo" >
+                        <i class="fa-solid fa-user-clock"></i> Журнал действий
+                    </a>
+                    <a href="#demo" ><i class="fa-solid fa-database"></i> Управление базой данных</a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Профиль</div>
+                    <a href="inbox-admin.html" ><i class="fa-solid fa-bell"></i> Центр уведомлений</a>
+                    <a href="profile-admin.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
+                </div>
+            </nav>
+            <a href="index.html" class="sidebar-nav logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i> Выйти
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            
+<div class="role-admin">
+    
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* Переменные для разных тем */
+    --teacher-primary: #2ECC71;
+    --teacher-primary-hover: #27AE60;
+    --teacher-primary-light: rgba(46, 204, 113, 0.1);
+    --teacher-dark-bg: #1E2429;
+    --teacher-dark-panel: #212830;
+    
+    --admin-primary: #F39C12;
+    --admin-primary-hover: #e08b11;
+    --admin-primary-light: rgba(243, 156, 18, 0.1);
+    --admin-dark-bg: #1E2429;
+    --admin-dark-panel: #212830;
+    
+    --accent: #E74C3C;
+    
+    /* Значения по умолчанию */
+    --primary: var(--teacher-primary);
+    --primary-hover: var(--teacher-primary-hover);
+    --primary-light: var(--teacher-primary-light);
+    --dark-bg: var(--teacher-dark-bg);
+    --dark-panel: var(--teacher-dark-panel);
+  }
+  
+  /* Определение темы преподавателя */
+  .teacher-theme {
+    --primary: var(--teacher-primary);
+    --primary-hover: var(--teacher-primary-hover);
+    --primary-light: var(--teacher-primary-light);
+    --dark-bg: var(--teacher-dark-bg);
+    --dark-panel: var(--teacher-dark-panel);
+  }
+  
+  /* Определение темы администратора */
+  .admin-theme {
+    --primary: var(--admin-primary);
+    --primary-hover: var(--admin-primary-hover);
+    --primary-light: var(--admin-primary-light);
+    --dark-bg: var(--admin-dark-bg);
+    --dark-panel: var(--admin-dark-panel);
+  }
+
+  .custom-glassmorphism {
+    background: rgba(30, 36, 41, 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(var(--primary-rgb), 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  }
+  
+  .custom-card {
+    background: var(--dark-bg);
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    border-left: 4px solid var(--primary);
+  }
+
+  input, select, textarea, button {
+    transition: all 0.3s ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.2);
+    transform: scale(1.01);
+  }
+
+  button:hover {
+    transform: translateY(-1px) scale(1.02);
+  }
+
+  .custom-btn {
+    background: linear-gradient(to right, var(--primary), var(--primary-hover));
+    color: white;
+    font-weight: 600;
+    border-radius: 5px;
+    padding: 10px 20px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .custom-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
+  }
+  
+  .custom-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s ease, height 0.4s ease;
+    z-index: 0;
+  }
+  
+  .custom-btn:hover::after {
+    width: 200px;
+    height: 200px;
+  }
+  
+  .custom-btn > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .question-item {
+    background-color: transparent;
+    border: 1px solid rgba(var(--primary-rgb), 0.1);
+    border-radius: 0.75rem;
+    transition: all 0.3s ease;
+  }
+
+  .question-item:hover {
+    background-color: rgba(var(--primary-rgb), 0.05);
+    border-color: var(--primary);
+    transform: translateX(5px);
+  }
+
+  .question-item.active {
+    background-color: rgba(var(--primary-rgb), 0.1);
+    border-color: var(--primary);
+  }
+
+  .element, .drag-item {
+    transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease, border 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: 2px solid transparent;
+    background: var(--dark-panel);
+    color: white;
+  }
+  .element:hover, .drag-item:hover {
+    transform: scale(1.03);
+    box-shadow: 0 6px 16px rgba(var(--primary-rgb), 0.4);
+    border: 2px solid var(--primary);
+  }
+  .element.opacity-50, .drag-item.opacity-50 {
+    opacity: 0.5;
+    transform: scale(0.95);
+    background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.3), rgba(var(--primary-rgb), 0.1));
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    border: 2px solid var(--primary);
+  }
+  .element.placed, .drag-item.placed {
+    animation: pulse 0.5s ease;
+  }
+
+  .drop-area, .ordering-container {
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    border: 2px dashed rgba(var(--primary-rgb), 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  
+  .drop-area.drag-over, .ordering-container.drag-over {
+    background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.3), rgba(var(--primary-rgb), 0.15));
+    border: 2px solid var(--primary);
+    box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
+    animation: glow 1s ease-in-out infinite;
+  }
+
+  .zone, .ordering-container {
+    transition: box-shadow 0.3s ease;
+  }
+  .zone.zone-placed, .ordering-container.zone-placed {
+    box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
+  }
+
+  @keyframes pulse {
+    0%, 100% { border-color: var(--primary); }
+    50% { border-color: transparent; }
+  }
+
+  @keyframes glow {
+    0%, 100% { border-color: var(--primary); }
+    50% { border-color: rgba(var(--primary-rgb), 0.7); }
+  }
+  
+  .custom-timer {
+    background: var(--dark-panel);
+    border-radius: 8px;
+    border-left: 4px solid var(--primary);
+    padding: 12px;
+    color: white;
+    font-weight: 600;
+  }
+  
+  .custom-timer .time {
+    color: var(--primary);
+    font-size: 18px;
+  }
+  
+  .timer-elapsed {
+    font-size: 14px;
+    color: #95A5A6;
+  }
+</style>
+
+<head>
+  <meta name="csrf-token" content="">
+</head>
+
+<div class="bg-gray-900 min-h-screen py-8 px-4 sm:px-6 admin-theme">
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Верхняя панель с информацией -->
+    <div class="flex flex-col md:flex-row gap-4">
+      <!-- Таймер -->
+      
+      <div class="custom-timer flex-1 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-clock text-[var(--primary)]"></i>
+          <span>Осталось:</span>
+        </div>
+        <span id="timeDisplay" class="time">00:00</span>
+      </div>
+      
+
+      <!-- Информация о начале теста -->
+      
+    </div>
+
+    <!-- Сетка -->
+    <div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-4 min-w-0">
+
+      <!-- Левая часть: ответы -->
+      <div class="custom-card p-6 space-y-3 max-h-[calc(100vh-200px)] overflow-y-auto">
+        <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+          <i class="fa-solid fa-pen-to-square text-[var(--primary)]"></i>
+          Ответ на вопрос
+        </h2>
+        <div id="questionFormContainer">
+          <p class="text-gray-300">
+            Выберите вопрос из списка справа, чтобы начать.
+          </p>
+        </div>
+      </div>
+
+      <!-- Правая часть: список вопросов -->
+      <div class="custom-card p-6 space-y-4 max-h-[calc(100vh-200px)] overflow-y-auto">
+        <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+          <i class="fa-solid fa-list-check text-[var(--primary)]"></i>
+          Вопросы
+        </h2>
+        <ul class="space-y-2">
+          
+          <li class="question-item flex items-start p-3 cursor-pointer"
+              data-question-id="1">
+            <span class="flex-1 text-gray-300 text-sm leading-snug">
+              1. Какой метод имеет четвёртый порядок точности?<br>
+              <span class="text-xs text-gray-500">(1 балл)</span>
+            </span>
+            <div class="question-status w-3 h-3 ml-3 mt-1 rounded-full bg-gray-700" data-question-id="1"></div>
+          </li>
+          
+          <li class="question-item flex items-start p-3 cursor-pointer"
+              data-question-id="2">
+            <span class="flex-1 text-gray-300 text-sm leading-snug">
+              2. Какие схемы являются явными?<br>
+              <span class="text-xs text-gray-500">(1 балл)</span>
+            </span>
+            <div class="question-status w-3 h-3 ml-3 mt-1 rounded-full bg-gray-700" data-question-id="2"></div>
+          </li>
+          
+          <li class="question-item flex items-start p-3 cursor-pointer"
+              data-question-id="3">
+            <span class="flex-1 text-gray-300 text-sm leading-snug">
+              3. Какой командой SQL выбирают данные?<br>
+              <span class="text-xs text-gray-500">(1 балл)</span>
+            </span>
+            <div class="question-status w-3 h-3 ml-3 mt-1 rounded-full bg-gray-700" data-question-id="3"></div>
+          </li>
+          
+          <li class="question-item flex items-start p-3 cursor-pointer"
+              data-question-id="4">
+            <span class="flex-1 text-gray-300 text-sm leading-snug">
+              4. Сколько будет 2 в степени 10?<br>
+              <span class="text-xs text-gray-500">(1 балл)</span>
+            </span>
+            <div class="question-status w-3 h-3 ml-3 mt-1 rounded-full bg-gray-700" data-question-id="4"></div>
+          </li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <!-- Кнопка завершения -->
+    <div class="text-center">
+      <button id="submitAllAnswers" class="btn bg-[var(--primary)] text-white py-2.5 px-8 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition text-lg hidden">
+        Завершить тест
+      </button>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="confirmModal" class="fixed inset-0 bg-[var(--almost-black)] bg-opacity-70 flex items-center justify-center hidden z-50">
+      <div class="card p-4 max-w-md w-full">
+        <h3 class="text-xl font-semibold text-[var(--dark-gray)] dark:text-gray-300 mb-3">
+          Вы уверены, что хотите завершить тест?
+        </h3>
+        <div class="flex justify-end gap-3">
+          <button id="cancelSubmit" class="btn bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600 transition">Отмена</button>
+          <button id="confirmSubmit" class="btn bg-[var(--primary)] text-white py-2 px-4 rounded-lg hover:bg-[var(--primary-hover)] transition">Завершить</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const questionsData = JSON.parse('[{"id": 1, "type": "single", "question_text": "Какой метод имеет четвёртый порядок точности?", "options": [{"id": "1", "text": "Эйлера"}, {"id": "2", "text": "Рунге–Кутты"}, {"id": "3", "text": "Трапеций"}], "key": ["2"], "point": 1, "is_mandatory": true}, {"id": 2, "type": "multiple", "question_text": "Какие схемы являются явными?", "options": [{"id": "1", "text": "Upwind"}, {"id": "2", "text": "Лакса–Вендроффа"}, {"id": "3", "text": "Кранка–Николсон"}], "key": ["1", "2"], "point": 1, "is_mandatory": true}, {"id": 3, "type": "short", "question_text": "Какой командой SQL выбирают данные?", "options": [], "key": ["select"], "point": 1, "is_mandatory": true}, {"id": 4, "type": "numeric", "question_text": "Сколько будет 2 в степени 10?", "options": [], "key": ["1024"], "point": 1, "is_mandatory": true}]');
+  const testID = "1";
+  let answers = {};
+  const savedAnswers = JSON.parse('{}');
+  const timeLimit = JSON.parse('20') * 60;
+  const testStartTime = "";
+  
+  // Обновление времени прохождения
+  if (testStartTime) {
+    const startTime = new Date(testStartTime.replace(/(\d+)\.(\d+)\.(\d+)/, '$3-$2-$1'));
+    const elapsedTimeEl = document.getElementById('elapsedTime');
+    
+    function updateElapsedTime() {
+      const now = new Date();
+      const elapsedMs = now - startTime;
+      const seconds = Math.floor((elapsedMs / 1000) % 60);
+      const minutes = Math.floor((elapsedMs / (1000 * 60)) % 60);
+      const hours = Math.floor(elapsedMs / (1000 * 60 * 60));
+      
+      elapsedTimeEl.textContent = 
+        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+    
+    // Обновление каждую секунду
+    updateElapsedTime();
+    setInterval(updateElapsedTime, 1000);
+  }
+  
+  if (savedAnswers) {
+    answers = savedAnswers;
+    Object.keys(answers).forEach(questionId => {
+      const statusIndicator = document.querySelector(`.question-status[data-question-id="${questionId}"]`);
+      if (statusIndicator) {
+        statusIndicator.classList.remove('bg-gray-700');
+        statusIndicator.classList.add('bg-[var(--primary)]');
+      }
+    });
+    updateSubmitButtonVisibility();
+  }
+  if (timeLimit) {
+    let timeLeft = timeLimit;
+    const timerDisplay = document.getElementById('timeDisplay');
+    const timer = setInterval(() => {
+      timeLeft--;
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = (timeLeft % 60).toString().padStart(2, '0');
+      timerDisplay.textContent = `${minutes}:${seconds}`;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        submitAnswers();
+      }
+    }, 1000);
+  }
+
+  // Компоненты для разных типов вопросов
+  const questionComponents = {
+    'single': (question) => {
+      const options = question.options || [];
+      return `
+        <div class="space-y-1">
+          ${options.map(opt => `
+            <label class="flex items-center space-x-2 p-1">
+              <input type="radio" name="answer_${question.id}" value="${opt.id}" class="h-4 w-4 text-[var(--primary)] border-[var(--dark-gray)] dark:border-gray-500 rounded focus:ring-[var(--primary)]">
+              <span class="text-[var(--dark-gray)] dark:text-gray-300">${opt.text}</span>
+            </label>
+          `).join('')}
+        </div>`;
+    },
+    'multiple': (question) => {
+      const options = question.options || [];
+      return `
+        <div class="space-y-1">
+          ${options.map(opt => `
+            <label class="flex items-center space-x-2 p-1">
+              <input type="checkbox" name="answer_${question.id}" value="${opt.id}" class="h-4 w-4 text-[var(--primary)] border-[var(--dark-gray)] dark:border-gray-500 rounded focus:ring-[var(--primary)]">
+              <span class="text-[var(--dark-gray)] dark:text-gray-300">${opt.text}</span>
+            </label>
+          `).join('')}
+        </div>`;
+    },
+    'boolean': (question) => `
+      <div class="space-y-1">
+        <label class="flex items-center space-x-2 p-1">
+          <input type="radio" name="answer_${question.id}" value="true" class="h-4 w-4 text-[var(--primary)] border-[var(--dark-gray)] dark:border-gray-500 rounded focus:ring-[var(--primary)]" ${question.is_mandatory ? 'required' : ''}>
+          <span class="text-[var(--dark-gray)] dark:text-gray-300">Истина</span>
+        </label>
+        <label class="flex items-center space-x-2 p-1">
+          <input type="radio" name="answer_${question.id}" value="false" class="h-4 w-4 text-[var(--primary)] border-[var(--dark-gray)] dark:border-gray-500 rounded focus:ring-[var(--primary)]">
+          <span class="text-[var(--dark-gray)] dark:text-gray-300">Ложь</span>
+        </label>
+      </div>`,
+    'short': (question) => `
+      <input type="text" name="answer_${question.id}" class="w-full p-2 border border-[var(--dark-gray)] dark:border-gray-500 rounded-lg bg-white dark:bg-[var(--dark-bg)] text-[var(--dark-gray)] dark:text-gray-300 focus:ring-[var(--primary)]" placeholder="Введите ответ" ${question.is_mandatory ? 'required' : ''}>`,
+    'long': (question) => `
+      <textarea name="answer_${question.id}" class="w-full p-2 border border-[var(--dark-gray)] dark:border-gray-500 rounded-lg bg-white dark:bg-[var(--dark-bg)] text-[var(--dark-gray)] dark:text-gray-300 focus:ring-[var(--primary)] resize-y" rows="3" placeholder="Введите развернутый ответ" ${question.is_mandatory ? 'required' : ''}></textarea>`,
+    'numeric': (question) => `
+      <input type="text" name="answer_${question.id}" class="w-full p-2 border border-[var(--dark-gray)] dark:border-gray-500 rounded-lg bg-white dark:bg-[var(--dark-bg)] text-[var(--dark-gray)] dark:text-gray-300 focus:ring-[var(--primary)]" placeholder="Введите число или формулу" ${question.is_mandatory ? 'required' : ''}>`,
+    'range': (question) => `
+      <input type="number" name="answer_${question.id}" class="w-full p-2 border border-[var(--dark-gray)] dark:border-gray-500 rounded-lg bg-white dark:bg-[var(--dark-bg)] text-[var(--dark-gray)] dark:text-gray-300 focus:ring-[var(--primary)]" placeholder="Введите число" step="0.01" ${question.is_mandatory ? 'required' : ''}>`,
+    'matching': (question) => {
+      const options = question.options || { keys: [], values: [] };
+      const shuffleArray = (array) => {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+      };
+      return `
+        <div class="space-y-1">
+          ${options.keys.map(key => {
+            const keyNumber = key.id.replace('key', '');
+            const filteredValues = options.values.filter(val => 
+              val.id === `val${keyNumber}` || val.id.startsWith(`val${keyNumber}-`)
+            );
+            const shuffledValues = shuffleArray(filteredValues);
+            return `
+              <div class="flex items-center space-x-2 p-1">
+                <span class="text-[var(--dark-gray)] dark:text-gray-300 flex-1">${key.text}</span>
+                <select name="answer_${question.id}_${key.id}" class="p-2 border border-[var(--dark-gray)] dark:border-gray-500 rounded-lg bg-white dark:bg-[var(--dark-bg)] text-[var(--dark-gray)] dark:text-gray-300 focus:ring-[var(--primary)] min-w-[150px]" ${question.is_mandatory ? 'required' : ''}>
+                  <option value="">Выберите вариант</option>
+                  ${shuffledValues.length ? shuffledValues.map(val => `
+                    <option value="${val.id}">${val.text}</option>
+                  `).join('') : `<option value="">Нет доступных вариантов</option>`}
+                </select>
+              </div>
+            `;
+          }).join('')}
+        </div>`;
+    },
+    'ordering': (question) => {
+      const options = question.options || [];
+      const shuffleArray = (array) => {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+      };
+      const shuffledOptions = shuffleArray(options);
+      return `
+        <div class="ordering-container min-h-[120px] bg-gray-100 dark:bg-[var(--dark-bg)] rounded-lg" id="ordering_${question.id}">
+          ${shuffledOptions.map(opt => `
+            <div class="drag-item flex items-center space-x-2 p-2 m-0.5 rounded-lg cursor-move" draggable="true" data-id="${opt.id}">
+              <span class="text-[var(--dark-gray)] dark:text-gray-300">${opt.text}</span>
+            </div>
+          `).join('')}
+          <input type="hidden" name="answer_${question.id}" value="">
+        </div>`;
+    },
+    'blank': (question) => {
+      let gaps = [];
+      let values = [];
+      const options = question.options || {};
+      const correct_answer = question.correct_answer || {};
+      const shuffleArray = (array) => {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+      };
+      if (options.gaps && options.gaps.length) {
+        gaps = options.gaps;
+        values = options.values || [];
+      } else if (Object.keys(correct_answer).length > 0) {
+        gaps = Object.keys(correct_answer).map(gapId => ({ id: gapId }));
+        values = [];
+      } else {
+        return `
+          <div class="space-y-1">
+            <p class="text-[var(--dark-gray)] dark:text-gray-300">${question.question_text}</p>
+            <p class="text-[var(--primary)]">Ошибка: отсутствуют пропуски для заполнения.</p>
+          </div>`;
+      }
+      const gapValuesMap = {};
+      gaps.forEach(gap => {
+        if (options.gaps && options.values) {
+          const correctValueId = correct_answer[gap.id];
+          if (correctValueId) {
+            gapValuesMap[gap.id] = values.filter(val => val.id === correctValueId || val.id.startsWith(correctValueId + '-'));
+          } else {
+            gapValuesMap[gap.id] = [];
+          }
+        } else {
+          gapValuesMap[gap.id] = [];
+        }
+      });
+      let questionText = question.question_text;
+      gaps.forEach(gap => {
+        let fieldHtml = '';
+        if (gapValuesMap[gap.id] && gapValuesMap[gap.id].length > 0) {
+          const shuffledValues = shuffleArray(gapValuesMap[gap.id]);
+          const selectOptions = shuffledValues.map(val => `
+            <option value="${val.id}">${val.text}</option>
+          `).join('');
+          fieldHtml = `
+            <select name="answer_${question.id}_${gap.id}" class="inline-block min-w-[120px] p-1 border border-[var(--dark-gray)] dark:border-gray-500 rounded-lg bg-white dark:bg-[var(--dark-bg)] text-[var(--dark-gray)] dark:text-gray-300 focus:ring-[var(--primary)]" ${question.is_mandatory ? 'required' : ''}>
+              <option value="">Выберите вариант</option>
+              ${selectOptions}
+            </select>`;
+        } else {
+          fieldHtml = `
+            <input type="text" name="answer_${question.id}_${gap.id}" class="inline-block min-w-[120px] p-1 border border-[var(--dark-gray)] dark:border-gray-500 rounded-lg bg-white dark:bg-[var(--dark-bg)] text-[var(--dark-gray)] dark:text-gray-300 focus:ring-[var(--primary)]" placeholder="Введите ответ" ${question.is_mandatory ? 'required' : ''}/>`;
+        }
+        const gapRegExp = new RegExp(gap.id, 'g');
+        questionText = questionText.replace(gapRegExp, fieldHtml);
+      });
+      return `
+        <div class="space-y-1">
+          <p class="text-[var(--dark-gray)] dark:text-gray-300">${questionText}</p>
+        </div>`;
+    },
+    'img_select': (question) => {
+      const options = question.options || [];
+      return `
+        <div class="space-y-1">
+          <img src="/path/to/image.jpg" alt="Question Image" class="max-w-full h-auto rounded-lg">
+          ${options.map(opt => `
+            <label class="flex items-center space-x-2 p-1">
+              <input type="radio" name="answer_${question.id}" value="${opt.id}" class="h-4 w-4 text-[var(--primary)] border-[var(--dark-gray)] dark:border-gray-500 rounded focus:ring-[var(--primary)]" ${question.is_mandatory ? 'required' : ''}>
+              <span class="text-[var(--dark-gray)] dark:text-gray-300">Область ${opt.id}</span>
+            </label>
+          `).join('')}
+        </div>`;
+    },
+    'img_match': (question) => {
+      const options = question.options || { images: [], texts: [] };
+      return `
+        <div class="space-y-1">
+          ${options.images.map(img => `
+            <div class="flex items-center space-x-2 p-1">
+              <img src="/path/to/${img.id}.jpg" alt="${img.description}" class="w-16 h-16 object-cover rounded-lg">
+              <select name="answer_${question.id}_${img.id}" class="p-2 border border-[var(--dark-gray)] dark:border-gray-500 rounded-lg bg-white dark:bg-[var(--dark-bg)] text-[var(--dark-gray)] dark:text-gray-300 focus:ring-[var(--primary)] min-w-[150px]" ${question.is_mandatory ? 'required' : ''}>
+                <option value="">Выберите текст</option>
+                ${options.texts.map(text => `
+                  <option value="${text.id}">${text.text}</option>
+                `).join('')}
+              </select>
+            </div>
+          `).join('')}
+        </div>`;
+    },
+    'dragdrop': (question) => {
+      const options = question.options || { elements: [], zones: [] };
+      let questionText = question.question_text;
+
+      // Функция перемешивания
+      const shuffleArray = (array) => {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+      };
+
+      options.zones.forEach(zone => {
+        const zoneRegExp = new RegExp(zone.id, 'g');
+        const zoneHtml = `
+          <div class="zone border border-[var(--dark-gray)] dark:border-gray-500 p-3 rounded-lg bg-white/80 dark:bg-[var(--dark-bg)] flex-1 min-w-[250px] max-w-[400px]" data-zone-id="${zone.id}">
+            <h4 class="text-[var(--dark-gray)] dark:text-gray-300 text-sm font-semibold">${zone.description}</h4>
+            <div class="drop-area min-h-[120px] bg-gray-100 dark:bg-[var(--dark-bg)] rounded-lg transition-colors" data-zone-id="${zone.id}" id="drop_zone_${zone.id}"></div>
+          </div>`;
+        questionText = questionText.replace(zoneRegExp, zoneHtml);
+      });
+
+      // Перемешиваем элементы
+      const shuffledElements = shuffleArray(options.elements);
+
+      return `
+        <div class="space-y-2 dragdrop-container" id="dragdrop_${question.id}">
+          <div class="question text-lg font-semibold text-[var(--dark-gray)] dark:text-gray-100 flex flex-wrap gap-3">
+            ${questionText}
+          </div>
+          <div class="elements space-y-1 mt-3">
+            ${shuffledElements.map(el => `
+              <div class="element bg-gray-100 dark:bg-[var(--dark-bg)] p-2 rounded-lg cursor-move transition-opacity" draggable="true" data-element-id="${el.id}" id="element_${el.id}">
+                ${el.description}
+                <input type="hidden" name="answer_${question.id}_${el.id}" value="">
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    },
+    'media': (question) => {
+      const options = question.options || [];
+      const isOpen = !options.length;
+      if (isOpen) {
+        return `
+          <div class="space-y-1">
+            <audio src="/path/to/audio.mp3" controls class="mb-2 w-full"></audio>
+            <textarea name="answer_${question.id}" class="w-full p-2 border border-[var(--dark-gray)] dark:border-gray-500 rounded-lg bg-white dark:bg-[var(--dark-bg)] text-[var(--dark-gray)] dark:text-gray-300 focus:ring-[var(--primary)] resize-y" rows="3" placeholder="Введите ответ" ${question.is_mandatory ? 'required' : ''}></textarea>
+          </div>`;
+      }
+      return `
+        <div class="space-y-1">
+          <audio src="/path/to/audio.mp3" controls class="mb-2 w-full"></audio>
+          ${options.map(opt => `
+            <label class="flex items-center space-x-2 p-1">
+              <input type="radio" name="answer_${question.id}" value="${opt.id}" class="h-4 w-4 text-[var(--primary)] border-[var(--dark-gray)] dark:border-gray-500 rounded focus:ring-[var(--primary)]" ${question.is_mandatory ? 'required' : ''}>
+              <span class="text-[var(--dark-gray)] dark:text-gray-300">${opt.text}</span>
+            </label>
+          `).join('')}
+        </div>`;
+    }
+  };
+
+  // Показ формы для выбранного вопроса
+  document.querySelectorAll('.question-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const questionId = item.dataset.questionId;
+      const question = questionsData.find(q => q.id == questionId);
+      if (!question) {
+        document.getElementById('questionFormContainer').innerHTML = '<p class="text-[var(--primary)]">Вопрос не найден.</p>';
+        return;
+      }
+
+      // Генерируем форму для вопроса
+      const componentHtml = questionComponents[question.type]?.(question) || '<p>Тип вопроса не поддерживается.</p>';
+      document.getElementById('questionFormContainer').innerHTML = `
+        <h3 class="text-xl font-semibold text-[var(--dark-gray)] dark:text-gray-300 mb-2">
+          Вопрос: ${question.question_text} (${question.point} баллов)
+          ${question.is_mandatory ? '<span class="text-[var(--primary)]">*</span>' : ''}
+        </h3>
+        ${componentHtml}
+        <button type="button" class="mt-3 btn bg-[var(--primary)] text-white py-2 px-6 rounded-lg hover:bg-[var(--primary-hover)] transition text-base save-answer" data-question-id="${question.id}">Сохранить ответ</button>
+      `;
+
+      // Восстанавливаем сохраненные ответы
+      const savedAnswer = answers[question.id];
+      if (savedAnswer) {
+        if (question.type === 'single' || question.type === 'boolean' || (question.type === 'media' && question.options?.length)) {
+          const input = document.querySelector(`input[name="answer_${question.id}"][value="${savedAnswer}"]`);
+          if (input) input.checked = true;
+        } else if (question.type === 'multiple') {
+          savedAnswer.forEach(val => {
+            const input = document.querySelector(`input[name="answer_${question.id}"][value="${val}"]`);
+            if (input) input.checked = true;
+          });
+        } else if (question.type === 'matching' || question.type === 'blank' || question.type === 'img_match') {
+          Object.keys(savedAnswer).forEach(key => {
+            // Try to find a select (dropdown) first
+            const select = document.querySelector(`select[name="answer_${question.id}_${key}"]`);
+            if (select) {
+              select.value = savedAnswer[key];
+            } else {
+              // Если не нашли select, ищем input для формульного вопроса
+              const input = document.querySelector(`input[type="text"][name="answer_${question.id}_${key}"]`);
+              if (input) {
+                input.value = savedAnswer[key];
+                console.log(`Restored formula input value for ${key}: ${savedAnswer[key]}`);
+              } else {
+                // Если не нашли текстовое поле, ищем select для выпадающего списка
+                const select = document.querySelector(`select[name="answer_${question.id}_${key}"]`);
+                if (select) {
+                  select.value = savedAnswer[key];
+                  console.log(`Restored dropdown select value for ${key}: ${savedAnswer[key]}`);
+                }
+              }
+            }
+          });
+        } else if (question.type === 'ordering') {
+          const container = document.getElementById(`ordering_${question.id}`);
+          const savedOrder = savedAnswer.split(',');
+          const items = Array.from(container.querySelectorAll('.drag-item'));
+          savedOrder.forEach(id => {
+            const item = items.find(item => item.dataset.id === id);
+            if (item) container.appendChild(item);
+          });
+          updateOrderingInput(question.id);
+        } else if (question.type === 'dragdrop') {
+          Object.keys(savedAnswer).forEach(elementId => {
+            const zoneId = savedAnswer[elementId];
+            if (zoneId) {
+              const element = document.querySelector(`.element[data-element-id="${elementId}"]`);
+              const zone = document.querySelector(`.zone[data-zone-id="${zoneId}"] .drop-area`);
+              if (element && zone) {
+                zone.appendChild(element);
+                const input = element.querySelector(`input[name="answer_${question.id}_${elementId}"]`);
+                if (input) input.value = zoneId;
+              }
+            }
+          });
+        } else {
+          const input = document.querySelector(`[name="answer_${question.id}"]`);
+          if (input) input.value = savedAnswer;
+        }
+      }
+
+      // Прокрутка к началу формы
+      document.getElementById('questionFormContainer').scrollIntoView({ behavior: 'smooth' });
+
+      // Показываем кнопку "Завершить тест", если хотя бы один вопрос отвечен
+      updateSubmitButtonVisibility();
+
+      // Добавляем drag-and-drop для ordering
+      if (question.type === 'ordering') {
+        const container = document.getElementById(`ordering_${question.id}`);
+        let draggedItem = null;
+
+        container.querySelectorAll('.drag-item').forEach(item => {
+          item.addEventListener('dragstart', (e) => {
+            draggedItem = item;
+            setTimeout(() => item.classList.add('opacity-50'), 0);
+            console.log(`Drag start: item=${item.dataset.id}`);
+          });
+
+          item.addEventListener('dragend', () => {
+            draggedItem.classList.remove('opacity-50');
+            draggedItem = null;
+            container.classList.remove('drag-over');
+            console.log('Drag end');
+            updateOrderingInput(question.id);
+          });
+
+          item.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            container.classList.add('drag-over');
+          });
+
+          item.addEventListener('dragleave', () => {
+            container.classList.remove('drag-over');
+          });
+
+          item.addEventListener('drop', (e) => {
+            e.preventDefault();
+            container.classList.remove('drag-over');
+            if (draggedItem !== item) {
+              const allItems = Array.from(container.querySelectorAll('.drag-item'));
+              const draggedIndex = allItems.indexOf(draggedItem);
+              const targetIndex = allItems.indexOf(item);
+              if (draggedIndex < targetIndex) {
+                item.parentNode.insertBefore(draggedItem, item.nextSibling);
+              } else {
+                item.parentNode.insertBefore(draggedItem, item);
+              }
+              // Анимация для элемента
+              draggedItem.classList.add('placed');
+              setTimeout(() => draggedItem.classList.remove('placed'), 500);
+              // Анимация для контейнера
+              container.classList.add('zone-placed');
+              setTimeout(() => container.classList.remove('zone-placed'), 500);
+              console.log(`Drop: item=${draggedItem.dataset.id}, target=${item.dataset.id}`);
+            }
+          });
+        });
+      }
+
+      // Добавляем drag-and-drop для dragdrop
+      if (question.type === 'dragdrop') {
+        const container = document.getElementById(`dragdrop_${question.id}`);
+        let draggedElement = null;
+
+        container.querySelectorAll('.element').forEach(el => {
+          el.addEventListener('dragstart', (e) => {
+            draggedElement = el;
+            setTimeout(() => el.classList.add('opacity-50'), 0);
+            console.log(`Drag start: element=${el.dataset.elementId}`);
+          });
+
+          el.addEventListener('dragend', () => {
+            draggedElement.classList.remove('opacity-50');
+            draggedElement = null;
+            console.log('Drag end');
+          });
+        });
+
+        container.querySelectorAll('.drop-area').forEach(area => {
+          area.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            area.classList.add('drag-over');
+          });
+
+          area.addEventListener('dragleave', () => {
+            area.classList.remove('drag-over');
+          });
+
+          area.addEventListener('drop', (e) => {
+            e.preventDefault();
+            area.classList.remove('drag-over');
+            if (draggedElement) {
+              const zone = area.closest('.zone');
+              if (zone) {
+                area.appendChild(draggedElement);
+                const elementId = draggedElement.dataset.elementId;
+                const zoneId = zone.dataset.zoneId;
+                const input = draggedElement.querySelector(`input[name="answer_${question.id}_${elementId}"]`);
+                if (input) {
+                  input.value = zoneId;
+                  console.log(`Drop: element=${elementId}, zone=${zoneId}, input.value=${input.value}`);
+                  // Анимация для элемента
+                  draggedElement.classList.add('placed');
+                  setTimeout(() => draggedElement.classList.remove('placed'), 500);
+                  // Анимация для зоны
+                  zone.classList.add('zone-placed');
+                  setTimeout(() => zone.classList.remove('zone-placed'), 500);
+                } else {
+                  console.error(`Input not found for element=${elementId}`);
+                }
+              } else {
+                console.error('Zone not found');
+              }
+            } else {
+              console.error('No dragged element');
+            }
+          });
+        });
+      }
+    });
+  });
+
+  // Обновление скрытого поля для ordering
+  function updateOrderingInput(questionId) {
+    const container = document.getElementById(`ordering_${questionId}`);
+    const items = container.querySelectorAll('.drag-item');
+    const order = Array.from(items).map(item => item.dataset.id).join(',');
+    const input = container.querySelector(`input[name="answer_${questionId}"]`);
+    if (input) input.value = order;
+  }
+
+  // Сохранение ответа
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('save-answer')) {
+      const questionId = e.target.dataset.questionId;
+      const question = questionsData.find(q => q.id == questionId);
+      let answer = null;
+
+      if (question.type === 'single' || question.type === 'boolean' || (question.type === 'media' && question.options?.length)) {
+        const selected = document.querySelector(`input[name="answer_${question.id}"]:checked`);
+        answer = selected ? selected.value : null;
+      } else if (question.type === 'multiple') {
+        const checked = document.querySelectorAll(`input[name="answer_${question.id}"]:checked`);
+        answer = Array.from(checked).map(input => input.value);
+      } else if (question.type === 'matching' || question.type === 'blank' || question.type === 'img_match') {
+        answer = {};
+        
+        // Handle both select (dropdown) and input (formula) for blank questions
+        const selects = document.querySelectorAll(`select[name^="answer_${question.id}_"]`);
+        selects.forEach(select => {
+          const [_, __, subKey] = select.name.match(/answer_(\d+)_(.+)/) || [];
+          if (subKey) {
+            answer[subKey] = select.value;
+          }
+        });
+        
+        const inputs = document.querySelectorAll(`input[type="text"][name^="answer_${question.id}_"]`);
+        inputs.forEach(input => {
+          const [_, __, subKey] = input.name.match(/answer_(\d+)_(.+)/) || [];
+          if (subKey) {
+            answer[subKey] = input.value;
+          }
+        });
+        
+        // If no answers were collected, set to null
+        if (Object.keys(answer).length === 0) {
+          answer = null;
+        }
+      } else if (question.type === 'ordering') {
+        const container = document.getElementById(`ordering_${questionId}`);
+        const input = container.querySelector(`input[name="answer_${question.id}"]`);
+        answer = input ? input.value : null;
+      } else if (question.type === 'dragdrop') {
+        answer = {};
+        document.querySelectorAll(`input[name^="answer_${question.id}_"]`).forEach(input => {
+          const [_, __, subKey] = input.name.match(/answer_(\d+)_(.+)/) || [];
+          answer[subKey] = input.value || '';
+        });
+      } else {
+        const input = document.querySelector(`[name="answer_${question.id}"]`);
+        answer = input ? input.value : null;
+      }
+
+      // Сохраняем ответ (в памяти и на сервере)
+      if (answer) {
+        answers[questionId] = answer;
+        
+        // Обновляем индикатор отвеченного вопроса
+        const statusIndicator = document.querySelector(`.question-status[data-question-id="${questionId}"]`);
+        if (statusIndicator) {
+          statusIndicator.classList.remove('bg-gray-700');
+          statusIndicator.classList.add('bg-[var(--primary)]');
+        }
+        
+        // Сохраняем ответ на сервере
+        saveAnswerToServer(questionId, answer);
+      } else {
+        delete answers[questionId];
+        const statusIndicator = document.querySelector(`.question-status[data-question-id="${questionId}"]`);
+        if (statusIndicator) {
+          statusIndicator.classList.add('bg-gray-700');
+          statusIndicator.classList.remove('bg-[var(--primary)]');
+        }
+      }
+
+      // Показываем кнопку "Завершить тест", если хотя бы один вопрос отвечен
+      updateSubmitButtonVisibility();
+      
+      // Найти следующий неотвеченный вопрос или первый после текущего
+      const questionItems = Array.from(document.querySelectorAll('.question-item'));
+      const currentIndex = questionItems.findIndex(item => item.dataset.questionId === questionId);
+      let nextIndex = -1;
+      
+      // Сначала пытаемся найти следующий неотвеченный вопрос
+      for (let i = currentIndex + 1; i < questionItems.length; i++) {
+        const nextQuestionId = questionItems[i].dataset.questionId;
+        if (!answers[nextQuestionId]) {
+          nextIndex = i;
+          break;
+        }
+      }
+      
+      // Если все следующие вопросы отвечены, берем просто следующий по порядку
+      if (nextIndex === -1 && currentIndex < questionItems.length - 1) {
+        nextIndex = currentIndex + 1;
+      }
+      
+      // Автоматически переходим к следующему вопросу, если он есть
+      if (nextIndex !== -1) {
+        setTimeout(() => {
+          questionItems[nextIndex].click();
+        }, 300);
+      }
+    }
+  });
+
+  // Получение CSRF-токена из meta-тега или куки
+  function getCSRFToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) return meta.getAttribute('content');
+    // fallback на cookie
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, 10) === 'csrftoken=') {
+          cookieValue = decodeURIComponent(cookie.substring(10));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  // Функция сохранения ответа на сервере
+  async function saveAnswerToServer(questionId, answer) {
+    try {
+      const response = await fetch(`/for_testing/save_answer/${testID}/${questionId}/`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCSRFToken()
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({ answer })
+      });
+      
+      if (!response.ok) {
+        console.error('Ошибка сохранения ответа:', await response.text());
+      }
+    } catch (error) {
+      console.error('Ошибка при отправке запроса:', error);
+    }
+  }
+
+  // Показ/скрытие кнопки "Завершить тест"
+  function updateSubmitButtonVisibility() {
+    const submitButton = document.getElementById('submitAllAnswers');
+    if (Object.keys(answers).length > 0) {
+      submitButton.classList.remove('hidden');
+    } else {
+      submitButton.classList.add('hidden');
+    }
+  }
+  updateSubmitButtonVisibility();
+
+  // Модальное окно подтверждения
+  document.getElementById('submitAllAnswers').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('hidden');
+  });
+
+  document.getElementById('cancelSubmit').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.add('hidden');
+  });
+
+  document.getElementById('confirmSubmit').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.add('hidden');
+    submitAnswers();
+  });
+
+  // Функция отправки ответов
+  async function submitAnswers() {
+    try {
+      const response = await fetch(`/for_testing/submit_answers/${testID}/`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCSRFToken()
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({ answers })
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        if (data.error) {
+          alert(data.error);
+        } else {
+          alert(`Ваш результат: ${data.score} баллов из ${data.max_score} (${data.percentage.toFixed(1)}%)`);
+          window.location.href = `test_results-admin.html`;
+        }
+      } else {
+        alert(`Ошибка: ${data.error || 'Неизвестная ошибка'}`);
+      }
+    } catch (error) {
+      alert('Ошибка при отправке: ' + error);
+    }
+  }
+
+  // Проверка статуса теста при загрузке страницы
+  async function checkTestStatus() {
+    try {
+      const response = await fetch(`/for_testing/get_test_status/${testID}/`);
+      const data = await response.json();
+      
+      if (response.ok) {
+        // Восстанавливаем сохраненные ответы из текущей сессии
+        if (data.saved_answers) {
+          Object.keys(data.saved_answers).forEach(questionId => {
+            answers[questionId] = data.saved_answers[questionId];
+            const item = document.querySelector(`.question-item[data-question-id="${questionId}"]`);
+            if (item) {
+              item.querySelector('.answered-indicator').classList.remove('hidden');
+            }
+          });
+          updateSubmitButtonVisibility();
+        }
+        
+        // Обрабатываем различные статусы теста
+        if (data.status === 'attempts_exhausted') {
+          alert(`Вы уже использовали все доступные попытки (${data.max_attempts}). Вы будете перенаправлены на страницу результатов.`);
+          window.location.href = `test_results-admin.html`;
+        } else if (data.status === 'in_progress') {
+          console.log(`Продолжение текущей попытки: ${data.attempt} из ${data.max_attempts}`);
+        } else if (data.status === 'ready_for_next_attempt') {
+          console.log(`Готов к следующей попытке: ${data.attempt} из ${data.max_attempts}`);
+        } else if (data.status === 'not_started') {
+          console.log(`Тест еще не начат. Доступно попыток: ${data.max_attempts}`);
+        } else if (
+          (data.status === 'completed' || data.status === 'passed' || data.status === 'failed') &&
+          data.attempt >= data.max_attempts
+        ) {
+          alert(`Тест уже был пройден максимальное количество раз. Вы будете перенаправлены на страницу результатов.`);
+          window.location.href = `test_results-admin.html`;
+        }
+      }
+    } catch (error) {
+      console.error('Ошибка при проверке статуса теста:', error);
+    }
+  }
+
+  // Проверяем статус теста при загрузке страницы
+  checkTestStatus();
+});
+</script>
+
+</div>
+
+        </div>
+    </div>
+    
+    <!-- Скрипты для инициализации графиков -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Скрипты графиков будут инициализированы, если есть соответствующие элементы на странице
+            if (document.getElementById('usersChart')) {
+                var ctx = document.getElementById('usersChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл'],
+                        datasets: [{
+                            label: 'Активные пользователи',
+                            data: [65, 59, 80, 81, 56, 55, 72],
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            borderColor: '#3498db',
+                            borderWidth: 2,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#95A5A6'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            if (document.getElementById('testsChart')) {
+                var ctx = document.getElementById('testsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Матем', 'Физика', 'Химия', 'История', 'Литер', 'Англ'],
+                        datasets: [{
+                            label: 'Успешные попытки',
+                            data: [78, 65, 82, 75, 90, 68],
+                            backgroundColor: 'rgba(46, 204, 113, 0.6)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#95A5A6'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // График групп (пирог)
+            if (document.getElementById('groupsChart')) {
+                var ctx = document.getElementById('groupsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ПИ-101', 'ИС-202', 'ПО-351', 'РИС-421', 'ИТ-131'],
+                        datasets: [{
+                            data: [28, 25, 23, 22, 30],
+                            backgroundColor: [
+                                'rgba(243, 156, 18, 0.7)',  // Основной оранжевый для админа
+                                'rgba(230, 126, 34, 0.7)',  // Похожая гамма
+                                'rgba(241, 196, 15, 0.7)',  
+                                'rgba(211, 84, 0, 0.7)',
+                                'rgba(248, 196, 113, 0.7)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#141414'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#95A5A6',
+                                    padding: 15
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // График успеваемости по группам (бар)
+            if (document.getElementById('groupPerformanceChart')) {
+                var ctx = document.getElementById('groupPerformanceChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['ПИ-101', 'ИС-202', 'ПО-351', 'РИС-421', 'ИТ-131'],
+                        datasets: [{
+                            label: 'Средний балл (%)',
+                            data: [85, 78, 82, 92, 77],
+                            backgroundColor: 'rgba(243, 156, 18, 0.7)',
+                            borderColor: '#F39C12',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

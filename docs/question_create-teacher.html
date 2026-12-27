@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head><script>const PAGE="question_create",ROLE="teacher",KEY={"1": ["2"], "2": ["1", "2"], "3": ["select"], "4": ["1024"]}</script><script src="demo.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    
+    <!-- Подключение Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Подключение Chart.js для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #141414; /* Темный фон */
+            color: #FFFFFF; /* Белый текст для контраста */
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #1A1C23; /* Более темный и современный фон */
+            color: #95A5A6; /* Светло-серый */
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495E;
+        }
+        
+        .teacher-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #27AE60, #2ECC71);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            padding: 20px;
+            flex-direction: column;
+        }
+        
+        .nav-section {
+            margin-bottom: 20px;
+        }
+        
+        .nav-section-title {
+            color: #6C7883;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 15px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            color: #95A5A6;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            transition: all 0.3s;
+            font-size: 16px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .sidebar-nav a i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-nav a:hover {
+            color: #2ECC71; /* Зеленый акцент для преподавателей */
+            background: rgba(46, 204, 113, 0.1);
+            transform: translateX(3px);
+        }
+        
+        .active-link {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ECC71 !important;
+            font-weight: 600;
+        }
+        
+        .active-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(to bottom, #2ECC71, #27AE60);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .logout-link {
+            background: none;
+            border-top: 1px solid #34495E;
+            margin-top: auto;
+            padding: 15px;
+            color: #D9534F !important; /* Темно-красный */
+            font-weight: bold;
+        }
+
+        .logout-link:hover {
+            color: #C0392B !important;
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        /* Стили карточек и форм */
+        .card {
+            background-color: #212830;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2, .card h3 {
+            color: #2ECC71;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card h2 i, .card h3 i {
+            margin-right: 10px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .test-metric {
+            background: #1E2429;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .test-metric:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .test-metric .metric-title {
+            font-size: 16px;
+            color: #95A5A6;
+            margin-bottom: 10px;
+        }
+        
+        .test-metric .metric-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2ECC71;
+            margin-bottom: 10px;
+        }
+        
+        .test-metric .metric-change {
+            font-size: 14px;
+            color: #95A5A6;
+        }
+        
+        .test-metric .metric-change.positive {
+            color: #2ECC71;
+        }
+        
+        .test-metric .metric-change.negative {
+            color: #E74C3C;
+        }
+        
+        .groups-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .groups-table th, .groups-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .groups-table th {
+            font-weight: 600;
+            color: #95A5A6;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .groups-table tbody tr {
+            transition: background 0.3s;
+        }
+        
+        .groups-table tbody tr:hover {
+            background: rgba(46, 204, 113, 0.05);
+        }
+        
+        .groups-table td {
+            vertical-align: middle;
+        }
+        
+        .groups-table .group-name {
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .groups-table .group-meta {
+            font-size: 14px;
+            color: #95A5A6;
+        }
+        
+        .groups-table .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ECC71;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .groups-table .btn-small:hover {
+            background: rgba(46, 204, 113, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .recent-tests {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .recent-test-item {
+            display: flex;
+            align-items: center;
+            background: rgba(46, 204, 113, 0.08);
+            padding: 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .recent-test-item:hover {
+            transform: translateY(-3px);
+            background: rgba(46, 204, 113, 0.12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .recent-test-item .test-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            background: rgba(46, 204, 113, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: #2ECC71;
+            font-size: 20px;
+        }
+        
+        .recent-test-item .test-info {
+            flex-grow: 1;
+        }
+        
+        .recent-test-item .test-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .recent-test-item .test-meta {
+            display: flex;
+            color: #95A5A6;
+            font-size: 14px;
+            gap: 15px;
+        }
+        
+        .recent-test-item .test-stats {
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+        }
+        
+        .recent-test-item .test-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-right: 20px;
+        }
+        
+        .recent-test-item .test-stat:last-child {
+            margin-right: 0;
+        }
+        
+        .recent-test-item .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2ECC71;
+        }
+        
+        .recent-test-item .stat-label {
+            font-size: 12px;
+            color: #95A5A6;
+        }
+
+        input, select, textarea {
+            background-color: rgba(255, 255, 255, 0.07);
+            border: 1px solid #34495E;
+            border-radius: 5px;
+            padding: 8px 12px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2ECC71;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
+        }
+
+        .btn {
+            background-color: #2ECC71;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 5px;
+            padding: 8px 16px;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #27AE60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="role-admin">
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div>
+                <div class="sidebar-header">
+                    <h2>Добро пожаловать</h2>
+                    <div>Борис Примеров</div>
+                    <div class="teacher-badge">Преподаватель</div>
+                </div>
+                <nav class="sidebar-nav">
+                    <div class="nav-section">
+                        <div class="nav-section-title">Основное</div>
+                        <a href="teacher.html" ><i class="fa-solid fa-gauge-high"></i> Панель управления</a>
+                        <a href="test_create-teacher.html" ><i class="fa-solid fa-file-circle-plus"></i> Управление тестами</a>
+                        <a href="select_test-teacher.html" ><i class="fa-solid fa-clipboard-check"></i> Прохождение теста</a>
+                    </div>
+                    
+                    <div class="nav-section">
+                        <div class="nav-section-title">Аналитика</div>
+                        <a href="#demo" ><i class="fa-solid fa-chart-bar"></i> Просмотр результатов</a>
+                        <a href="teacher_analytics.html" ><i class="fa-solid fa-chart-pie"></i> Анализ статистики</a>
+                        <a href="#demo" ><i class="fa-solid fa-user-edit"></i> Проверка открытых вопросов</a>
+                        <a href="teacher_archive.html" ><i class="fa-solid fa-archive"></i> Архив тестов</a>
+                    </div>
+                    
+                    <div class="nav-section">
+                        <div class="nav-section-title">Управление</div>
+                        <a href="group_list.html" ><i class="fa-solid fa-users"></i> Группы</a>
+                        <a href="inbox-teacher.html" ><i class="fa-solid fa-bell"></i> Уведомления</a>
+                    </div>
+                    
+                    <div class="nav-section">
+                        <div class="nav-section-title">Профиль</div>
+                        <a href="profile-teacher.html" ><i class="fa-solid fa-user"></i> Личный профиль</a>
+                        <a href="teacher_help.html" ><i class="fa-solid fa-circle-question"></i> Помощь</a>
+                    </div>
+                </nav>
+            </div>
+            <a href="index.html" class="sidebar-nav logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i> Выйти
+            </a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            
+<div class="role-teacher">
+    
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  :root {
+    /* Общие переменные */
+    --dark-bg: #212121;
+    
+    /* Переменные для преподавателя (зеленая схема) */
+    --teacher-primary: #2ECC71;
+    --teacher-primary-hover: #27AE60;
+    --teacher-secondary: #6366F1;
+    --teacher-accent: #E74C3C;
+    
+    /* Переменные для администратора (оранжевая схема) */
+    --admin-primary: #F39C12;
+    --admin-primary-hover: #e08b11;
+    --admin-secondary: #6366F1;
+    --admin-accent: #E74C3C;
+    
+    /* Значения по умолчанию, которые будут переопределены темой */
+    --primary: var(--teacher-primary);
+    --primary-hover: var(--teacher-primary-hover);
+    --secondary: var(--teacher-secondary);
+    --accent: var(--teacher-accent);
+  }
+  
+  /* Класс для темы преподавателя */
+  .teacher-theme {
+    --primary: var(--teacher-primary);
+    --primary-hover: var(--teacher-primary-hover);
+    --secondary: var(--teacher-secondary);
+    --accent: var(--teacher-accent);
+  }
+  
+  /* Класс для темы администратора */
+  .admin-theme {
+    --primary: var(--admin-primary);
+    --primary-hover: var(--admin-primary-hover);
+    --secondary: var(--admin-secondary);
+    --accent: var(--admin-accent);
+  }
+</style>
+
+<div class="container mx-auto max-w-6xl py-8 px-4 teacher-theme">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Question Creation Section -->
+    <div class="lg:col-span-2 bg-[#212121] rounded-2xl p-6 shadow-xl text-white">
+      <h2 class="text-2xl font-bold text-[var(--primary)] mb-6">Создание вопросов</h2>
+
+      <form id="questionForm" class="space-y-6">
+        <!-- Question Type Selector -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Тип вопроса:</label>
+          <select id="questionType" class="w-full p-3 border border-[#34495E] rounded-lg bg-[#212121] text-gray-300 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <option value="">Выберите тип вопроса</option>
+            <option value="single">Один правильный ответ</option>
+            <option value="multiple">Несколько правильных ответов</option>
+            <option value="boolean">Истина/Ложь</option>
+            <option value="short">Краткий ответ</option>
+            <option value="long">Развернутый ответ</option>
+            <option value="numeric_exact_formula">Числовой/Формула</option>
+            <option value="numeric_range">Диапазон значений</option>
+            <option value="matching">Соответствие</option>
+            <option value="ordering">Упорядочивание</option>
+            <option value="blank_dropdown">Пропуски (выпадающий список)</option>
+            <option value="blank_formula">Пропуски (формулы)</option>
+            <option value="dragdrop">Перетаскивание элементов</option>
+          </select>
+        </div>
+
+        <!-- Question Text -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Формулировка вопроса:</label>
+          <textarea id="questionText" class="w-full p-3 border border-[#34495E] rounded-lg bg-[#212121] text-gray-300 resize-y focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" rows="3" placeholder="Введите вопрос"></textarea>
+        </div>
+
+        <!-- Dynamic Components Container -->
+        <div id="dynamicComponents" class="block text-sm font-medium text-gray-300 mb-2"></div>
+
+        <!-- Points and Mandatory -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Баллы:</label>
+            <input type="number" id="questionPoints" min="0.01" step="0.01" class="w-full p-3 border border-[#34495E] rounded-lg bg-[#212121] text-gray-300 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" placeholder="Введите баллы">
+          </div>
+          <div class="flex items-center">
+            <label class="flex items-center space-x-2">
+              <input type="checkbox" id="isMandatory" class="h-4 w-4 text-[var(--primary)] border-[#34495E] rounded focus:ring-[var(--primary)]">
+              <span class="text-sm text-gray-300">Обязательный вопрос</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Form Buttons -->
+        <div class="flex space-x-4">
+          <button type="button" onclick="addOrUpdateQuestion()" class="flex-1 bg-[var(--primary)] text-white py-3 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition">Добавить вопрос</button>
+          <button type="button" onclick="clearQuestionForm()" class="flex-1 bg-yellow-500 text-black py-3 rounded-lg font-semibold hover:bg-yellow-600 transition">Очистить</button>
+        </div>
+      </form>
+
+      <!-- JSON Preview Section -->
+      <div class="mt-8">
+        <h3 class="text-xl font-bold text-[var(--primary)] mb-4">Предпросмотр JSON</h3>
+        <pre id="jsonPreview" class="bg-[#212121] p-4 rounded-lg text-sm text-gray-300 overflow-auto max-h-96 border border-[#34495E]"></pre>
+      </div>
+    </div>
+
+    <!-- Question List Sidebar -->
+    <div class="lg:col-span-1 bg-[#212121] rounded-2xl p-6 shadow-xl text-white">
+      <h3 class="text-xl font-bold text-[var(--primary)] mb-4">Текущие вопросы</h3>
+      <div id="questionList" class="space-y-4 max-h-[calc(100vh-200px)] overflow-y-auto"></div>
+      <button onclick="saveQuestions()" class="w-full bg-[var(--primary)] text-white py-3 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition mt-6">Сохранить тест</button>
+      <button onclick="exportJson()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition mt-4">Экспортировать JSON</button>
+      <button onclick="toggleTheme()" class="w-full bg-[var(--primary)] text-white py-3 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition mt-4">Переключить тему</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  let questions = [];
+let editingIndex = null;
+
+// Маппинг типов вопросов для Django
+const typeMapping = {
+  single: 'single',
+  multiple: 'multiple',
+  boolean: 'boolean',
+  short: 'short',
+  long: 'long',
+  numeric_exact_formula: 'numeric', // Объединяет exact и formula
+  numeric_range: 'range',
+  matching: 'matching',
+  ordering: 'ordering',
+  blank_dropdown: 'blank',
+  blank_formula: 'blank',
+  img_select: 'img_select',
+  img_match: 'img_match',
+  dragdrop: 'dragdrop',
+  media_choice: 'media',
+  media_open: 'media'
+};
+
+const questionComponents = {
+  single: () => `
+    <div id="optionsContainer" class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Варианты ответа:</label>
+      <div id="optionsList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addOption('single')" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить вариант</button>
+    </div>
+  `,
+  multiple: () => `
+    <div id="optionsContainer" class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Варианты ответа:</label>
+      <div id="optionsList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addOption('multiple')" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить вариант</button>
+    </div>
+  `,
+  boolean: () => `
+    <div class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Правильный ответ:</label>
+      <select id="booleanAnswer" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+        <option value="" selected>Выберите ответ</option>
+        <option value="true">Истина</option>
+        <option value="false">Ложь</option>
+      </select>
+    </div>
+  `,
+  short: () => `
+    <div class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Ожидаемый ответ:</label>
+      <input type="text" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Введите правильный ответ">
+    </div>
+  `,
+  long: () => `
+    <div class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Ключевые слова (через запятую):</label>
+      <textarea id="longAnswer" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" rows="3" placeholder="слово1, слово2, слово3"></textarea>
+    </div>
+  `,
+  numeric_exact_formula: () => `
+    <div class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Тип ответа:</label>
+      <select id="numericType" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500 mb-3">
+        <option value="exact">Точное число</option>
+        <option value="formula">Формула</option>
+      </select>
+      <div id="numericInput">
+        <label class="block text-sm font-medium text-white mb-2">Правильный ответ:</label>
+        <input type="text" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Введите число или формулу">
+      </div>
+    </div>
+  `,
+  numeric_range: () => `
+    <div class="grid grid-cols-2 gap-4 bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <div>
+        <label class="block text-sm font-medium text-white mb-2">Минимальное значение:</label>
+        <input type="number" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Мин">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-white mb-2">Максимальное значение:</label>
+        <input type="number" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Макс">
+      </div>
+    </div>
+  `,
+  matching: () => `
+    <div id="matchingContainer" class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Пары соответствия:</label>
+      <div id="matchingList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addMatchingPair()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить пару</button>
+    </div>
+  `,
+  ordering: () => `
+    <div id="orderingContainer" class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Элементы для упорядочивания:</label>
+      <div id="orderingList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addOrderingItem()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить элемент</button>
+    </div>
+  `,
+  blank_dropdown: () => `
+    <div id="blankContainer" class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Пропуски и варианты:</label>
+      <div id="blankList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addBlankPair()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить пропуск</button>
+    </div>
+  `,
+  blank_formula: () => `
+    <div id="blankFormulaContainer" class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Пропуски и формулы:</label>
+      <div id="blankFormulaList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addBlankFormulaPair()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить пропуск</button>
+    </div>
+  `,
+  img_select: () => `
+    <div class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Загрузка изображения:</label>
+      <input type="file" accept="image/*" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white">
+      <label class="block text-sm font-medium text-white mt-3 mb-2">Области (координаты):</label>
+      <div id="areaList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addArea()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить область</button>
+    </div>
+  `,
+  img_match: () => `
+    <div id="imgMatchContainer" class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Изображения и тексты:</label>
+      <div id="imgMatchList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addImageMatchPair()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить пару</button>
+    </div>
+  `,
+  dragdrop: () => `
+    <div id="dragDropContainer" class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Элементы и зоны:</label>
+      <div id="dragDropList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addDragDropPair()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить пару</button>
+    </div>
+  `,
+  media_choice: () => `
+    <div class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Загрузка медиа:</label>
+      <input type="file" accept="audio/*,video/*" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white">
+      <label class="block text-sm font-medium text-white mt-3 mb-2">Варианты ответа:</label>
+      <div id="mediaOptionsList" class="space-y-3 mb-3"></div>
+      <button type="button" onclick="addOption('media_choice')" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-all duration-300 ease-in-out">+ Добавить вариант</button>
+    </div>
+  `,
+  media_open: () => `
+    <div class="bg-gradient-to-r from-purple-900 to-purple-800 p-4 rounded-lg shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+      <label class="block text-sm font-medium text-white mb-2">Ожидаемый ответ:</label>
+      <input type="text" class="w-full p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Введите правильный ответ">
+    </div>
+  `
+};
+
+
+
+
+// Установка типа вопроса программно без очистки
+function setQuestionType(type) {
+  const questionTypeSelect = document.getElementById("questionType");
+  questionTypeSelect.value = type;
+  const dynamicComponents = document.getElementById("dynamicComponents");
+  dynamicComponents.innerHTML = questionComponents[type]?.() || '';
+}
+
+// Обработчик изменения типа вопроса
+document.getElementById("questionType").addEventListener("change", function () {
+  if (this.value) {
+    const dynamicComponents = document.getElementById("dynamicComponents");
+    dynamicComponents.innerHTML = questionComponents[this.value]?.() || '';
+  }
+});
+
+function addOption(type) {
+  const container = document.getElementById(type === 'media_choice' ? 'mediaOptionsList' : 'optionsList');
+  const html = `
+    <div class="flex items-center space-x-3">
+      <input type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Вариант ответа">
+      <input type="${type === 'single' || type === 'media_choice' ? 'radio' : 'checkbox'}" name="correctOption" class="correctCheckbox h-4 w-4 text-blue-600 dark:text-blue-400 border-gray-300 dark:border-[#34495E] rounded focus:ring-blue-500">
+      <button type="button" onclick="this.parentElement.remove()" class="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-600">✕</button>
+    </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+function toggleTheme() {
+  const body = document.body;
+  body.classList.toggle('dark');
+  if (body.classList.contains('dark')) {
+    localStorage.setItem('theme', 'dark');
+  } else {
+    localStorage.setItem('theme', 'light');
+  }
+}
+
+function addMatchingPair() {
+  const container = document.getElementById("matchingList");
+  const html = `
+    <div class="w-full overflow-hidden">
+      <div class="flex items-center space-x-3">
+        <input type="text" class="w-full min-w-0 p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Элемент слева (например, A)">
+        <input type="text" class="w-full min-w-0 p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Правильный элемент справа (например, 1)">
+        <input type="text" class="w-full min-w-0 p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Другие варианты справа (через запятую)">
+        <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-red-400 hover:text-red-600 transition-colors">✕</button>
+      </div>
+    </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+function addOrderingItem() {
+  const container = document.getElementById("orderingList");
+  const html = `
+    <div class="flex items-center space-x-3">
+      <input type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Элемент">
+      <input type="number" class="w-20 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Порядок">
+      <button type="button" onclick="this.parentElement.remove()" class="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-600">✕</button>
+    </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+function addBlankPair() {
+  const container = document.getElementById("blankList");
+  const html = `
+    <div class="w-full overflow-hidden">
+      <div class="flex items-center space-x-3">
+        <input type="text" class="w-full min-w-0 p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="ID пропуска (например, gap1)">
+        <input type="text" class="w-full min-w-0 p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Правильный вариант">
+        <input type="text" class="w-full min-w-0 p-3 border border-transparent rounded-lg bg-[#212121] text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Другие варианты (через запятую)">
+        <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-red-400 hover:text-red-600 transition-colors">✕</button>
+      </div>
+    </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+function addBlankFormulaPair() {
+  const container = document.getElementById("blankFormulaList");
+  const html = `
+    <div class="flex items-center space-x-3">
+      <input name="gapId" type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="ID пропуска (например, gap1)">
+      <input name="formula" type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Правильная формула">
+      <button type="button" onclick="this.parentElement.remove()" class="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-600">✕</button>
+    </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+
+function addArea() {
+  const container = document.getElementById("areaList");
+  const html = `
+    <div class="flex items-center space-x-3">
+      <input type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Координаты (x,y,w,h)">
+      <input type="radio" name="correctArea" class="correctArea h-4 w-4 text-blue-600 dark:text-blue-400 border-gray-300 dark:border-[#34495E] rounded focus:ring-blue-500">
+      <button type="button" onclick="this.parentElement.remove()" class="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-600">✕</button>
+    </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+function addImageMatchPair() {
+  const container = document.getElementById("imgMatchList");
+  const html = `
+    <div class="flex items-center space-x-3">
+      <input type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="ID изображения (например, img1)">
+      <input type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Правильный текст">
+      <input type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Другие тексты (через запятую)">
+      <button type="button" onclick="this.parentElement.remove()" class="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-600">✕</button>
+    </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+function addDragDropPair() {
+  const container = document.getElementById("dragDropList");
+  const html = `
+    <div class="flex items-center space-x-3">
+      <input type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="ID элемента (например, el1)">
+      <input type="text" class="flex-1 p-3 border border-gray-300 dark:border-[#34495E] rounded-lg bg-white dark:bg-[#212121] text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Правильная зона(ы) (например, zone1, zone2)">
+      <button type="button" onclick="this.parentElement.remove()" class="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-600">✕</button>
+    </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+function addOrUpdateQuestion() {
+  const frontendType = document.getElementById("questionType").value;
+  const question_text = document.getElementById("questionText").value;
+  const point = parseFloat(document.getElementById("questionPoints").value);
+  const is_mandatory = document.getElementById("isMandatory").checked;
+
+  if (!frontendType || !question_text || isNaN(point) || point <= 0) {
+    alert("Заполните все обязательные поля корректно!");
+    return;
+  }
+
+  const type = typeMapping[frontendType];
+  let questionData = {
+    type,
+    question_text,
+    point,
+    is_mandatory,
+    options: [],
+    correct_answer: {}
+  };
+
+  switch (frontendType) {
+    case "single":
+    case "media_choice":
+      const listId = frontendType === "media_choice" ? "mediaOptionsList" : "optionsList";
+      const singleOptions = Array.from(document.querySelectorAll(`#${listId} > div`)).map((row, idx) => ({
+        id: `${idx + 1}`,
+        text: row.querySelector("input[type='text']").value.trim()
+      }));
+      if (singleOptions.length < 2 || singleOptions.some(opt => !opt.text)) {
+        alert("Добавьте минимум 2 непустых варианта ответа!");
+        return;
+      }
+      const singleCorrect = Array.from(document.querySelectorAll(".correctCheckbox")).findIndex(cb => cb.checked) + 1;
+      if (singleCorrect === 0) {
+        alert("Выберите правильный ответ!");
+        return;
+      }
+      questionData.options = singleOptions;
+      questionData.correct_answer = `${singleCorrect}`;
+      break;
+
+    case "multiple":
+      const multipleOptions = Array.from(document.querySelectorAll("#optionsList > div")).map((row, idx) => ({
+        id: `${idx + 1}`,
+        text: row.querySelector("input[type='text']").value.trim()
+      }));
+      if (multipleOptions.length < 2 || multipleOptions.some(opt => !opt.text)) {
+        alert("Добавьте минимум 2 непустых варианта ответа!");
+        return;
+      }
+      const multipleCorrect = Array.from(document.querySelectorAll(".correctCheckbox"))
+        .map((cb, idx) => cb.checked ? `${idx + 1}` : null)
+        .filter(id => id);
+      if (multipleCorrect.length === 0) {
+        alert("Выберите хотя бы один правильный ответ!");
+        return;
+      }
+      questionData.options = multipleOptions;
+      questionData.correct_answer = multipleCorrect;
+      break;
+
+    case "boolean":
+      questionData.options = [
+        { id: "true", text: "Истина" },
+        { id: "false", text: "Ложь" }
+      ];
+      const booleanSelect = document.querySelector("select#booleanAnswer") || document.querySelector("select");
+      const booleanAnswer = booleanSelect?.value;
+      console.log("Boolean select found:", !!booleanSelect, "Value:", booleanAnswer); // Отладка
+      if (!booleanSelect) {
+        alert("Элемент выбора ответа (Истина/Ложь) не найден!");
+        return;
+      }
+      if (!booleanAnswer || !["true", "false"].includes(booleanAnswer)) {
+        alert("Выберите корректный ответ (Истина или Ложь)!");
+        return;
+      }
+      questionData.correct_answer = booleanAnswer === "true";
+      console.log("Boolean answer:", booleanAnswer, "Correct answer:", questionData.correct_answer); // Отладка
+      break;
+
+    case "short":
+      const shortAnswerInput = document.querySelector(".bg-gradient-to-r.from-purple-900.to-purple-800 input[type='text']");
+      const shortAnswer = shortAnswerInput?.value.trim();
+      console.log("Short answer input found:", !!shortAnswerInput, "Value:", shortAnswer); // Отладка
+      if (!shortAnswerInput) {
+        alert("Поле для ожидаемого ответа не найдено!");
+        return;
+      }
+      if (!shortAnswer) {
+        alert("Введите ожидаемый ответ!");
+        return;
+      }
+      questionData.correct_answer = shortAnswer;
+      break;
+
+    case "media_open":
+      const mediaAnswer = document.querySelector("textarea").value.trim();
+      if (!mediaAnswer) {
+        alert("Введите ожидаемый ответ!");
+        return;
+      }
+      questionData.correct_answer = mediaAnswer;
+      break;
+
+    case "long":
+      const keywordsInput = document.querySelector("textarea#longAnswer") || document.querySelector(".bg-gradient-to-r.from-purple-900.to-purple-800 textarea");
+      const keywordsValue = keywordsInput?.value.trim();
+      console.log("Long answer input found:", !!keywordsInput, "Value:", keywordsValue, "Question text for comparison:", question_text);
+      if (!keywordsInput) {
+        alert("Поле для ключевых слов не найдено!");
+        return;
+      }
+      const keywords = keywordsValue.split(",").map(k => k.trim()).filter(k => k);
+      if (keywords.length === 0) {
+        alert("Введите хотя бы одно ключевое слово!");
+        return;
+      }
+      questionData.correct_answer = keywords;
+      break;
+
+    case "numeric_exact_formula":
+      const numericType = document.getElementById("numericType").value;
+      const numericInput = document.querySelector("#numericInput input[type='text']").value.trim();
+      if (!numericInput) {
+        alert("Введите правильный ответ!");
+        return;
+      }
+      if (numericType === "exact") {
+        const numericExact = parseFloat(numericInput);
+        if (isNaN(numericExact)) {
+          alert("Введите корректное число!");
+          return;
+        }
+        questionData.correct_answer = numericExact;
+      } else {
+        questionData.correct_answer = numericInput;
+      }
+      break;
+
+    case "numeric_range":
+      const min = parseFloat(document.querySelectorAll("input[type='number']")[0].value);
+      const max = parseFloat(document.querySelectorAll("input[type='number']")[1].value);
+      if (isNaN(min) || isNaN(max) || min >= max) {
+        alert("Введите корректный диапазон (min < max)!");
+        return;
+      }
+      questionData.correct_answer = { min, max };
+      break;
+
+    case "matching":
+      const matchingPairs = Array.from(document.querySelectorAll("#matchingList > div")).map((row, idx) => {
+        const keyText = row.querySelectorAll("input")[0].value.trim();
+        const correctValue = row.querySelectorAll("input")[1].value.trim();
+        const otherValues = row.querySelectorAll("input")[2].value.split(",").map(v => v.trim()).filter(v => v);
+        if (!keyText || !correctValue) {
+          alert("Заполните ключ и правильное значение для всех пар!");
+          return null;
+        }
+        return {
+          key: { id: `key${idx + 1}`, text: keyText },
+          correct: { id: `val${idx + 1}`, text: correctValue },
+          otherValues
+        };
+      });
+      if (matchingPairs.length < 1 || matchingPairs.includes(null)) {
+        alert("Добавьте хотя бы одну корректно заполненную пару!");
+        return;
+      }
+      questionData.options = {
+        keys: matchingPairs.map(p => p.key),
+        values: matchingPairs.flatMap((p, idx) => [
+          p.correct,
+          ...p.otherValues.map((v, i) => ({ id: `val${idx + 1}-${i + 1}`, text: v }))
+        ])
+      };
+      questionData.correct_answer = matchingPairs.reduce((acc, p) => {
+        acc[p.key.id] = p.correct.id;
+        return acc;
+      }, {});
+      break;
+
+    case "ordering":
+      const orderingItems = Array.from(document.querySelectorAll("#orderingList > div")).map((row, idx) => ({
+        id: `${idx + 1}`,
+        text: row.querySelectorAll("input")[0].value.trim(),
+        order: parseInt(row.querySelectorAll("input")[1].value) || idx + 1
+      }));
+      if (orderingItems.length < 2 || orderingItems.some(item => !item.text)) {
+        alert("Добавьте минимум 2 непустых элемента!");
+        return;
+      }
+      const sortedOrders = [...new Set(orderingItems.map(item => item.order))];
+      if (sortedOrders.length !== orderingItems.length) {
+        alert("Порядок должен быть уникальным для каждого элемента!");
+        return;
+      }
+      questionData.options = orderingItems.map(item => ({ id: item.id, text: item.text }));
+      questionData.correct_answer = orderingItems
+        .sort((a, b) => a.order - b.order)
+        .map(item => item.id);
+      break;
+
+    case "blank_dropdown":
+      const blankPairs = Array.from(document.querySelectorAll("#blankList > div")).map((row, idx) => {
+        const gapId = row.querySelectorAll("input")[0].value.trim() || `gap${idx + 1}`;
+        const correct = row.querySelectorAll("input")[1].value.trim();
+        const values = row.querySelectorAll("input")[2].value.split(",").map(v => v.trim()).filter(v => v);
+        if (!correct) {
+          alert("Заполните правильное значение для всех пропусков!");
+          return null;
+        }
+        return { gap: { id: gapId, description: `Пропуск ${idx + 1}` }, correct, values };
+      });
+      if (blankPairs.length < 1 || blankPairs.includes(null)) {
+        alert("Добавьте хотя бы один корректно заполненный пропуск!");
+        return;
+      }
+      questionData.options = {
+        gaps: blankPairs.map(p => p.gap),
+        values: blankPairs.flatMap((p, idx) => [
+          { id: `val${idx + 1}`, text: p.correct },
+          ...p.values.map((v, i) => ({ id: `val${idx + 1}-${i + 1}`, text: v }))
+        ])
+      };
+      questionData.correct_answer = blankPairs.reduce((acc, p, idx) => {
+        acc[p.gap.id] = `val${idx + 1}`;
+        return acc;
+      }, {});
+      break;
+
+    case "blank_formula":
+      const blankFormulaPairs = Array.from(document.querySelectorAll("#blankFormulaList > div")).map((row, idx) => {
+        const gap = row.querySelectorAll("input")[0].value.trim() || `gap${idx + 1}`;
+        const formula = row.querySelectorAll("input")[1].value.trim();
+        if (!formula) {
+          alert("Заполните формулу для всех пропусков!");
+          return null;
+        }
+        return { gap, formula };
+      });
+      if (blankFormulaPairs.length < 1 || blankFormulaPairs.includes(null)) {
+        alert("Добавьте хотя бы один корректно заполненный пропуск!");
+        return;
+      }
+      questionData.correct_answer = blankFormulaPairs.reduce((acc, p) => {
+        acc[p.gap] = p.formula;
+        return acc;
+      }, {});
+      break;
+
+    case "img_select":
+      const areas = Array.from(document.querySelectorAll("#areaList > div")).map((row, idx) => ({
+        id: `${idx + 1}`,
+        coords: row.querySelectorAll("input")[0].value.trim()
+      }));
+      if (areas.length < 1 || areas.some(area => !area.coords)) {
+        alert("Добавьте хотя бы одну непустую область!");
+        return;
+      }
+      const correctArea = Array.from(document.querySelectorAll(".correctArea")).findIndex(cb => cb.checked) + 1;
+      if (correctArea === 0) {
+        alert("Выберите правильную область!");
+        return;
+      }
+      questionData.options = areas;
+      questionData.correct_answer = `${correctArea}`;
+      break;
+
+    case "img_match":
+      const imgMatchPairs = Array.from(document.querySelectorAll("#imgMatchList > div")).map((row, idx) => {
+        const imgId = row.querySelectorAll("input")[0].value.trim() || `img${idx + 1}`;
+        const correctText = row.querySelectorAll("input")[1].value.trim();
+        const otherTexts = row.querySelectorAll("input")[2].value.split(",").map(t => t.trim()).filter(t => t);
+        if (!correctText) {
+          alert("Заполните правильный текст для всех изображений!");
+          return null;
+        }
+        return {
+          image: { id: imgId, description: `Изображение ${idx + 1}` },
+          correct: { id: `text${idx + 1}`, text: correctText },
+          otherTexts
+        };
+      });
+      if (imgMatchPairs.length < 1 || imgMatchPairs.includes(null)) {
+        alert("Добавьте хотя бы одну корректно заполненную пару!");
+        return;
+      }
+      questionData.options = {
+        images: imgMatchPairs.map(p => p.image),
+        texts: imgMatchPairs.flatMap((p, idx) => [
+          p.correct,
+          ...p.otherTexts.map((t, i) => ({ id: `text${idx + 1}-${i + 1}`, text: t }))
+        ])
+      };
+      questionData.correct_answer = imgMatchPairs.reduce((acc, p) => {
+        acc[p.image.id] = p.correct.id;
+        return acc;
+      }, {});
+      break;
+
+    case "dragdrop":
+      const dragDropPairs = Array.from(document.querySelectorAll("#dragDropList > div")).map((row, idx) => {
+        const elementId = row.querySelectorAll("input")[0].value.trim();
+        const correctZones = row.querySelectorAll("input")[1].value.split(",").map(z => z.trim()).filter(z => z);
+
+        if (!elementId) {
+          alert("Укажите ID для всех элементов!");
+          return null;
+        }
+        if (correctZones.length === 0) {
+          alert("Укажите хотя бы одну зону для каждого элемента!");
+          return null;
+        }
+        
+        return { elementId, correctZones };
+      });
+
+      if (dragDropPairs.length < 1 || dragDropPairs.includes(null)) {
+        alert("Добавьте хотя бы одну корректно заполненную пару!");
+        return;
+      }
+
+      // Собираем все уникальные зоны
+      const allZones = [...new Set(dragDropPairs.flatMap(p => p.correctZones))];
+
+      // Формируем questionData
+      questionData.options = {
+        elements: dragDropPairs.map(p => ({
+          id: p.elementId,
+          description: `Элемент ${p.elementId}`
+        })),
+        zones: allZones.map(zoneId => ({
+          id: zoneId,
+          description: `Зона ${zoneId.replace(/-.*$/, "")}` // например, "фор2-1-1" -> "Зона фор2"
+        }))
+      };
+
+      // Формируем correct_answer: { зона: элемент }
+      questionData.correct_answer = dragDropPairs.reduce((acc, p) => {
+        const firstZone = p.correctZones[0]; // берем первую указанную зону
+        if (firstZone) {
+          acc[firstZone.replace(/-.*$/, "")] = p.elementId; // например, "фор2-1-1" → "фор2"
+        }
+        return acc;
+      }, {});
+
+      break;
+  }
+
+  if (editingIndex !== null) {
+    questions[editingIndex] = questionData;
+    editingIndex = null;
+  } else {
+    questions.push(questionData);
+  }
+
+  updateQuestionList();
+  clearQuestionForm();
+
+  // Отображение JSON последнего вопроса
+  const jsonPreview = document.getElementById("jsonPreview");
+  jsonPreview.textContent = JSON.stringify(questionData, null, 2);
+}
+
+function clearQuestionForm() {
+  document.getElementById("questionForm").reset();
+  document.getElementById("dynamicComponents").innerHTML = '';
+  document.getElementById("questionType").value = '';
+  document.getElementById("jsonPreview").textContent = '';
+  editingIndex = null;
+}
+
+function editQuestion(index) {
+  const q = questions[index];
+  editingIndex = index;
+
+  console.log("Question data:", JSON.stringify(q, null, 2));
+  console.log("typeMapping:", typeMapping);
+
+  // Находим frontend-тип, соответствующий типу модели
+  let frontendType = Object.keys(typeMapping).find(key => typeMapping[key] === q.type) || '';
+  
+  // Исправляем frontendType для "blank"
+  if (q.type === "blank") {
+    if (q.correct_answer && typeof q.correct_answer === "object" && Object.keys(q.correct_answer).length > 0 && !q.options?.gaps) {
+      frontendType = "blank_formula";
+    } else if (q.options?.gaps && q.options?.values) {
+      frontendType = "blank_dropdown";
+    }
+  }
+
+  console.log("Editing question type:", frontendType, "Original type:", q.type);
+  setQuestionType(frontendType);
+
+  // Проверяем DOM после setQuestionType
+  console.log("blankFormulaList exists:", !!document.getElementById("blankFormulaList"));
+  console.log("blankList exists:", !!document.getElementById("blankList"));
+
+  // Заполняем основные поля
+  document.getElementById("questionText").value = q.question_text;
+  document.getElementById("questionPoints").value = q.point;
+  document.getElementById("isMandatory").checked = q.is_mandatory;
+
+  // Очищаем списки и поля перед заполнением
+  clearDynamicFields(frontendType);
+
+  // Проверяем DOM после clearDynamicFields
+  console.log("After clearDynamicFields - blankFormulaList exists:", !!document.getElementById("blankFormulaList"));
+  console.log("After clearDynamicFields - blankList exists:", !!document.getElementById("blankList"));
+
+  switch (frontendType) {
+    case "single":
+    case "multiple":
+    case "media_choice":
+      const listId = frontendType === "media_choice" ? "mediaOptionsList" : "optionsList";
+      q.options.forEach((opt, idx) => {
+        addOption(frontendType);
+        const lastOption = document.querySelector(`#${listId} > div:last-child`);
+        lastOption.querySelector("input[type='text']").value = opt.text;
+        const isCorrect = frontendType === "multiple"
+          ? q.correct_answer.includes(opt.id)
+          : opt.id === q.correct_answer;
+        lastOption.querySelector(".correctCheckbox").checked = isCorrect;
+      });
+      break;
+
+    case "boolean":
+      const booleanSelect = document.querySelector("select#booleanAnswer") || document.querySelector(".bg-gradient-to-r.from-purple-900.to-purple-800 select");
+      if (booleanSelect) {
+        booleanSelect.value = q.correct_answer.toString();
+        console.log("Editing boolean: Setting select value to", q.correct_answer.toString());
+      } else {
+        console.error("Select element for boolean answer not found during edit");
+      }
+      break;
+
+    case "short":
+      const shortAnswerInput = document.querySelector("input#shortAnswer") || document.querySelector(".bg-gradient-to-r.from-purple-900.to-purple-800 input[type='text']");
+      if (shortAnswerInput) {
+        shortAnswerInput.value = q.correct_answer;
+        console.log("Editing short answer: Setting input value to", q.correct_answer);
+      } else {
+        console.error("Input element for short answer not found during edit");
+      }
+      break;
+    case "media_open":
+      document.querySelector("input[type='text'], textarea").value = q.correct_answer;
+      break;
+
+    case "long":
+      const keywordsInput = document.querySelector("textarea#longAnswer") || document.querySelector(".bg-gradient-to-r.from-purple-900.to-purple-800 textarea");
+      if (keywordsInput) {
+        keywordsInput.value = q.correct_answer.join(", ");
+        console.log("Editing long answer: Setting textarea value to", q.correct_answer.join(", "));
+      } else {
+        console.error("Textarea element for long answer not found during edit");
+      }
+      break;
+
+    case "numeric_exact_formula":
+      const isNumericExact = typeof q.correct_answer === 'number';
+      document.getElementById("numericType").value = isNumericExact ? "exact" : "formula";
+      document.querySelector("#numericInput input[type='text']").value = q.correct_answer;
+      break;
+
+    case "numeric_range":
+      document.querySelectorAll("input[type='number']")[0].value = q.correct_answer.min;
+      document.querySelectorAll("input[type='number']")[1].value = q.correct_answer.max;
+      break;
+
+    case "matching":
+      q.options.keys.forEach((key, idx) => {
+        addMatchingPair();
+        const lastPair = document.querySelector("#matchingList > div:last-child");
+        const correctValue = q.options.values.find(v => v.id === q.correct_answer[key.id]).text;
+        const otherValues = q.options.values
+          .filter(v => v.id.startsWith(`val${idx + 1}-`)) // Только значения текущей пары
+          .map(v => v.text);
+        lastPair.querySelectorAll("input")[0].value = key.text;
+        lastPair.querySelectorAll("input")[1].value = correctValue;
+        lastPair.querySelectorAll("input")[2].value = otherValues.join(", ");
+      });
+      break;
+
+    case "ordering":
+      q.options.forEach((item, idx) => {
+        addOrderingItem();
+        const lastItem = document.querySelector("#orderingList > div:last-child");
+        lastItem.querySelectorAll("input")[0].value = item.text;
+        lastItem.querySelectorAll("input")[1].value = q.correct_answer.indexOf(item.id) + 1;
+      });
+      break;
+
+    case "blank_dropdown":
+      if (!q.options || !q.options.gaps || q.options.gaps.length === 0) {
+        console.error("No gaps data found for blank_dropdown");
+        return;
+      }
+
+      if (!q.options.values || q.options.values.length === 0) {
+        console.error("No values data found for blank_dropdown");
+        return;
+      }
+
+      q.options.gaps.forEach((gap, idx) => {
+        addBlankPair(); // Добавляем пару для выпадающего списка
+        const lastPair = document.querySelector("#blankList > div:last-child");
+
+        const correctVal = q.options.values.find(v => v.id === q.correct_answer[gap.id])?.text;
+        if (!correctVal) {
+          console.error(`Correct value not found for gap ${gap.id}`);
+          return;
+        }
+
+        const otherVals = q.options.values
+          .filter(v => v.id.startsWith(`val${idx + 1}-`)) // Только значения текущего пропуска
+          .map(v => v.text);
+
+        lastPair.querySelectorAll("input")[0].value = gap.id;
+        lastPair.querySelectorAll("input")[1].value = correctVal;
+        lastPair.querySelectorAll("input")[2].value = otherVals.join(", ");
+
+        console.log(`Editing blank_dropdown pair ${idx + 1}: gap=${gap.id}, correct=${correctVal}, otherVals=`, otherVals);
+      });
+      break;
+
+    case "blank_formula":
+      const blankFormulaList = document.getElementById("blankFormulaList");
+      if (!blankFormulaList) {
+        console.error("blankFormulaList not found in DOM");
+        return;
+      }
+      blankFormulaList.innerHTML = "";
+      console.log("Cleared blankFormulaList");
+
+      const formulaEntries = Object.entries(q.correct_answer);
+      console.log("Processing", formulaEntries.length, "blank formula pairs");
+
+      let pairCount = 0;
+      formulaEntries.forEach(([gapId, formula], idx) => {
+        console.log(`Attempting to add formula pair ${idx + 1}: gap=${gapId}, formula=${formula}`);
+        console.log("blankFormulaList children before:", blankFormulaList.children.length);
+        
+        addBlankFormulaPair();
+
+        console.log("blankFormulaList children after:", blankFormulaList.children.length);
+
+        const lastPair = document.querySelector("#blankFormulaList > div:last-child");
+        if (!lastPair) {
+          console.error(`Blank formula pair ${idx + 1} not found after adding`);
+          return;
+        }
+
+        const inputs = lastPair.querySelectorAll("input");
+        if (inputs.length < 2) {
+          console.error(`Not enough inputs for formula pair ${idx + 1}: found ${inputs.length}`);
+          return;
+        }
+
+        inputs[0].value = gapId;
+        inputs[1].value = formula || "";
+        pairCount++;
+        console.log(`Added blank_formula pair ${idx + 1}: gap=${gapId}, formula=${formula}`);
+      });
+      console.log(`Total formula pairs added: ${pairCount}`);
+      break;
+
+
+
+    case "img_select":
+      q.options.forEach((area, idx) => {
+        addArea();
+        const lastArea = document.querySelector("#areaList > div:last-child");
+        lastArea.querySelectorAll("input")[0].value = area.coords;
+        lastArea.querySelector(".correctArea").checked = area.id === q.correct_answer;
+      });
+      break;
+
+    case "img_match":
+      q.options.images.forEach((img, idx) => {
+        addImageMatchPair();
+        const lastPair = document.querySelector("#imgMatchList > div:last-child");
+        const correctText = q.options.texts.find(t => t.id === q.correct_answer[img.id]).text;
+        const otherTexts = q.options.texts
+          .filter(t => t.id !== q.correct_answer[img.id] && !t.id.includes(`text${idx + 1}-`))
+          .map(t => t.text);
+        lastPair.querySelectorAll("input")[0].value = img.id;
+        lastPair.querySelectorAll("input")[1].value = correctText;
+        lastPair.querySelectorAll("input")[2].value = otherTexts.join(", ");
+      });
+      break;
+
+    case "dragdrop":
+      const dragDropList = document.getElementById("dragDropList");
+      if (!dragDropList) {
+        console.error("dragDropList not found in DOM");
+        return;
+      }
+      dragDropList.innerHTML = "";
+      console.log("Cleared dragDropList");
+
+      console.log("Processing", q.options.elements.length, "dragdrop pairs");
+
+      let pairCount1 = 0;
+      q.options.elements.forEach((el, idx) => {
+        console.log(`Attempting to add dragdrop pair ${idx + 1}: element=${el.id}`);
+        console.log("dragDropList children before:", dragDropList.children.length);
+
+        addDragDropPair();
+
+        console.log("dragDropList children after:", dragDropList.children.length);
+
+        const lastPair = document.querySelector("#dragDropList > div:last-child");
+        if (!lastPair) {
+          console.error(`Dragdrop pair ${idx + 1} not found after adding`);
+          return;
+        }
+
+        const inputs = lastPair.querySelectorAll("input");
+        if (inputs.length < 2) {
+          console.error(`Not enough inputs for dragdrop pair ${idx + 1}: found ${inputs.length}`);
+          return;
+        }
+
+        // Новый способ поиска правильных зон для элемента
+        const correctZones = Object.entries(q.correct_answer)
+          .filter(([zoneShortId, elementId]) => elementId === el.id)
+          .map(([zoneShortId]) => {
+            // Находим полное название зоны через options.zones
+            const fullZone = q.options.zones.find(z => z.id.startsWith(zoneShortId));
+            return fullZone ? fullZone.id : zoneShortId; // если нашли полное название, берем его
+          });
+
+        // Остальные зоны (неправильные)
+        const otherZones = q.options.zones
+          .filter(z => !correctZones.includes(z.id))
+          .map(z => z.id);
+
+        inputs[0].value = el.id;
+        inputs[1].value = correctZones.join(", ");
+        // inputs[2] убираем, так как других зон может не быть или они не нужны
+
+        pairCount1++;
+        console.log(`Added dragdrop pair ${idx + 1}: element=${el.id}, correctZones=`, correctZones, `otherZones=`, otherZones);
+      });
+
+      console.log(`Total dragdrop pairs added: ${pairCount1}`);
+      break;
+  }
+
+  // Отображение JSON редактируемого вопроса
+  const jsonPreview = document.getElementById("jsonPreview");
+  jsonPreview.textContent = JSON.stringify(q, null, 2);
+}
+
+// Вспомогательная функция для очистки динамических полей
+function clearDynamicFields(frontendType) {
+  const listIds = {
+    single: "optionsList",
+    multiple: "optionsList",
+    media_choice: "mediaOptionsList",
+    matching: "matchingList",
+    ordering: "orderingList",
+    blank_dropdown: "blankList",
+    blank_formula: "blankFormulaList",
+    img_select: "areaList",
+    img_match: "imgMatchList",
+    dragdrop: "dragDropList"
+  };
+  const listId = listIds[frontendType];
+  if (listId) {
+    const list = document.getElementById(listId);
+    if (list) list.innerHTML = "";
+  }
+}
+
+function updateQuestionList() {
+  const list = document.getElementById("questionList");
+  list.innerHTML = '';
+  questions.forEach((q, idx) => {
+    const div = document.createElement("div");
+    div.className = "bg-white dark:bg-[#212121] rounded-lg shadow p-4 flex justify-between items-center hover:shadow-md transition";
+    div.innerHTML = `
+      <div>
+        <strong class="text-purple-800 dark:text-purple-300">Вопрос ${idx + 1}:</strong> ${q.question_text}<br>
+        <span class="text-sm text-gray-600 dark:text-gray-400">Тип: ${q.type}, Баллы: ${q.point}</span>
+      </div>
+      <div class="space-x-2">
+        <button onclick="editQuestion(${idx})" class="text-blue-500 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-600">✎</button>
+        <button onclick="deleteQuestion(${idx})" class="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-600">✕</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function deleteQuestion(index) {
+  if (confirm("Удалить вопрос?")) {
+    questions.splice(index, 1);
+    updateQuestionList();
+  }
+}
+
+function exportJson() {
+  if (questions.length === 0) {
+    alert("Нет вопросов для экспорта!");
+    return;
+  }
+  const json = JSON.stringify(questions, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "questions.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function saveQuestions() {
+  if (questions.length === 0) {
+    alert("Добавьте хотя бы один вопрос!");
+    return;
+  }
+
+  // Сохраняем вопросы в sessionStorage
+  sessionStorage.setItem('testQuestions', JSON.stringify(questions));
+  
+  // Перенаправляем на страницу с формой для деталей теста
+  window.location.href = "question_create-teacher.html";
+}
+
+// Load theme preference on page load
+document.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'dark') {
+    document.body.classList.add('dark');
+  }
+});
+  </script>
+
+</div>
+
+        </div>
+    </div>
+    
+    <!-- Скрипты для инициализации графиков -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // График успеваемости студентов по тестам
+            if (document.getElementById('studentsProgressChart')) {
+                var ctx = document.getElementById('studentsProgressChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Сен', 'Окт', 'Ноя', 'Дек', 'Янв', 'Фев', 'Мар'],
+                        datasets: [{
+                            label: 'Средний балл',
+                            data: [68, 72, 75, 79, 76, 82, 85],
+                            backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                            borderColor: '#2ecc71',
+                            borderWidth: 2,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#95A5A6'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                min: 0,
+                                max: 100,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // График распределения оценок
+            if (document.getElementById('testScoresChart')) {
+                var ctx = document.getElementById('testScoresChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['0-20', '21-40', '41-60', '61-80', '81-100'],
+                        datasets: [{
+                            label: 'Количество студентов',
+                            data: [5, 12, 25, 32, 18],
+                            backgroundColor: [
+                                'rgba(231, 76, 60, 0.7)',
+                                'rgba(230, 126, 34, 0.7)',
+                                'rgba(241, 196, 15, 0.7)',
+                                'rgba(46, 204, 113, 0.7)',
+                                'rgba(39, 174, 96, 0.7)'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#95A5A6'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // График по группам
+            if (document.getElementById('groupsChart')) {
+                var ctx = document.getElementById('groupsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ПИ-101', 'ИС-202', 'ПО-351', 'РИС-421'],
+                        datasets: [{
+                            data: [32, 25, 20, 18],
+                            backgroundColor: [
+                                'rgba(52, 152, 219, 0.7)',
+                                'rgba(155, 89, 182, 0.7)',
+                                'rgba(46, 204, 113, 0.7)',
+                                'rgba(241, 196, 15, 0.7)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#141414'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#95A5A6',
+                                    padding: 15
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
